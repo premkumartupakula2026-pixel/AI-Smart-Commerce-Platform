@@ -1,13 +1,16 @@
 import { productHref } from '../services/productService'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { Product3DType } from '../components/Product3DViewer'
 import { apiUrl, getProducts } from '../services/productService'
 import './engineering.css'
 
-const Product3DViewer = lazy(() => import('../components/Product3DViewer'))
+import SpatialPreview from '../components/SpatialPreview'
 const ARPreview = lazy(() => import('../components/ARPreview'))
+const PeerCatalogShare = lazy(() => import('../components/PeerCatalogShare'))
+const spatialTypes: Product3DType[] = ['chair', 'sofa', 'laptop', 'smartphone', 'headphones']
 const categories = ['electronics', 'home-kitchen', 'groceries', 'fashion', 'beauty', 'sports-fitness', 'travel', 'furniture-decor', 'gaming', 'books-stationery', 'automotive', 'pet-supplies']
-type GraphResult = { mode: string; trace: string[]; products: { id: string; slug: string; name: string; price: number }[] }
+type GraphResult = { mode: string; trace: string[]; products: { id: string; slug: string; name: string; price: number; stock: number; rating: number; brand: string }[]; summary?: { returned: number; ranking: string; keywords: string; lowestPrice: number | null; budgetRemainingOnLowest: number | null } }
 const skills = [
   ['Core Java', 'Java 21 domain models, collections, validation and service code'],
   ['Spring Boot', 'REST controllers, security, dependency injection and JPA'],
@@ -21,11 +24,11 @@ const skills = [
   ['LLMs', 'Gemini integration; API key required for live generation'],
   ['Agentic AI', 'Existing shopping assistant and screened action execution'],
   ['Tool / Function Calling', 'Agent tools plus LangChain catalog-search tool'],
-  ['LangChain / LangGraph', 'Read-only, three-node catalog workflow (no LLM in this graph)'],
-  ['WebSockets / WebRTC', 'Server ping and same-browser peer data channel'],
+  ['LangChain / LangGraph', 'Validated Gemini function plan, catalog tool, budget/rating ranking and comparison'],
+  ['WebSockets / WebRTC', 'Post-checkout stock notification, diagnostics and two-browser product sharing'],
   ['Docker / Kubernetes', 'Compose stack and Kubernetes deployment manifest'],
   ['AWS / CI/CD', 'Existing GitHub Actions CI and documented AWS deployment path'],
-  ['System Design + Performance', 'Bounded queries, one-query type previews, lazy 3D and live request timings'],
+  ['System Design + Performance', 'Bounded queries, one-query type previews, lazy 3D, bounded browser samples, and repeatable API benchmark'],
 ]
 
 function waitForIce(peer: RTCPeerConnection) {
@@ -39,8 +42,12 @@ function waitForIce(peer: RTCPeerConnection) {
 }
 
 export function EngineeringPage() {
+  const [params] = useSearchParams()
+  const requestedType = params.get('preview') as Product3DType | null
+  const [spatialType, setSpatialType] = useState<Product3DType>(requestedType && spatialTypes.includes(requestedType) ? requestedType : 'chair')
   const [category, setCategory] = useState('electronics')
   const [budget, setBudget] = useState('10000')
+  const [preference, setPreference] = useState('')
   const [graph, setGraph] = useState<GraphResult | null>(null)
   const [graphStatus, setGraphStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -50,6 +57,7 @@ export function EngineeringPage() {
   const [measuring, setMeasuring] = useState(false)
   const [show3D, setShow3D] = useState(false)
   const [showAR, setShowAR] = useState(false)
+  const [showPeerShare, setShowPeerShare] = useState(false)
   const socket = useRef<WebSocket | null>(null)
   const peers = useRef<RTCPeerConnection[]>([])
   const rtcTimer = useRef<number | undefined>(undefined)
@@ -63,9 +71,9 @@ export function EngineeringPage() {
   async function runGraph() {
     setBusy(true); setGraph(null); setGraphStatus('Running catalog workflow…')
     try {
-      const params = new URLSearchParams({ category, budget })
-      const response = await fetch(apiUrl('/api/ai/engineering/shortlist?' + params), { signal: AbortSignal.timeout(15000) })
-      if (!response.ok) throw new Error('Graph service unavailable. Start the complete Docker Compose stack.')
+      const params = new URLSearchParams({ category, budget, preference })
+      const response = await fetch(apiUrl('/api/ai/engineering/shortlist?' + params), { signal: AbortSignal.timeout(30000) })
+      if (!response.ok) throw new Error('Graph service unavailable. Check the agent service and LANGGRAPH_URL.')
       setGraph(await response.json() as GraphResult)
       setGraphStatus('Workflow completed')
     } catch (error) {
@@ -129,9 +137,16 @@ export function EngineeringPage() {
     setMeasuring(true)
     const start = window.performance.now()
     try {
-      const result = await getProducts({ size: 12, category }, AbortSignal.timeout(10000))
-      const duration = Math.round(window.performance.now() - start)
-      setPerformanceStatus(duration + ' ms including network and JSON parsing · ' + result.products.length + ' returned / ' + result.totalElements + ' matched')
+      const durations: number[] = []
+      let total = 0
+      for (let sample = 0; sample < 5; sample++) {
+        const requestStart = window.performance.now()
+        const result = await getProducts({ size: 12, category }, AbortSignal.timeout(10000))
+        durations.push(Math.round(window.performance.now() - requestStart))
+        total = result.totalElements
+      }
+      durations.sort((a, b) => a - b)
+      setPerformanceStatus('5 sequential requests · median ' + durations[2] + ' ms · slowest ' + durations[4] + ' ms · ' + total + ' matched · total ' + Math.round(window.performance.now() - start) + ' ms')
     } catch { setPerformanceStatus('Catalog request failed') }
     finally { setMeasuring(false) }
   }
@@ -144,14 +159,14 @@ export function EngineeringPage() {
     <div className="engineering-grid">
       <section className="engineering-panel">
         <h2>Catalog agent workflow</h2>
-        <p>Spring calls a separate LangGraph service. A LangChain tool reads the catalog and a ranking node checks stock and budget.</p>
+        <p>Spring calls LangGraph. Gemini can choose search terms and ranking; the catalog tool and verification nodes enforce your category, stock and budget.</p>
         <form onSubmit={event => { event.preventDefault(); void runGraph() }}>
           <label>Category<select value={category} onChange={event => setCategory(event.target.value)}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>Budget (₹)<input type="number" min="1" max="1000000" required value={budget} onChange={event => setBudget(event.target.value)} /></label>
-          <button className="dark-button" disabled={busy} type="submit">{busy ? 'Running…' : 'Run workflow'}</button>
+          <label>Shopping preference (optional)<input maxLength={240} value={preference} onChange={event => setPreference(event.target.value)} placeholder="e.g. highest-rated laptop" /></label><button className="dark-button" disabled={busy} type="submit">{busy ? 'Running…' : 'Run workflow'}</button>
         </form>
         <p role="status">{graphStatus}</p>
-        {graph && <><p>{graph.mode}</p><ol>{graph.trace.map(step => <li key={step}>{step}</li>)}</ol>{graph.products.length === 0 ? <p>No in-stock products matched.</p> : <ul>{graph.products.map(product => <li key={product.id}><Link to={productHref(product)}>{product.name}</Link> · ₹{product.price.toLocaleString('en-IN')}</li>)}</ul>}</>}
+        {graph && <><p>{graph.mode}</p><ol>{graph.trace.map(step => <li key={step}>{step}</li>)}</ol>{graph.summary && <p>Ranked by {graph.summary.ranking} · {graph.summary.returned} verified products{graph.summary.budgetRemainingOnLowest !== null && ` · ₹${graph.summary.budgetRemainingOnLowest.toLocaleString('en-IN')} left after lowest-priced result`}</p>}{graph.products.length === 0 ? <p>No in-stock products matched.</p> : <ul>{graph.products.map(product => <li key={product.id}><Link to={productHref(product)}>{product.name}</Link> · ₹{product.price.toLocaleString('en-IN')} · {product.stock} in stock · ★ {product.rating}</li>)}</ul>}</>}
         <Link to="/assistant">Open the Gemini shopping assistant →</Link>
       </section>
       <section className="engineering-panel">
@@ -159,13 +174,13 @@ export function EngineeringPage() {
         <p>Connect to the Spring WebSocket endpoint or negotiate a real WebRTC data channel between two peers on this browser. No remote calling infrastructure is configured.</p>
         <button className="dark-button" onClick={runSocket}>Test WebSocket</button><p role="status">{socketStatus}</p>
         <button className="dark-button" onClick={() => void runRtc()}>Test WebRTC</button><p role="status">{rtcStatus}</p>
-        <h3>Catalog response time</h3><button className="dark-button" disabled={measuring} onClick={() => void measureCatalog()}>Measure REST request</button><p role="status">{performanceStatus}</p>
+        <button className="secondary-button" type="button" onClick={() => setShowPeerShare(value => !value)}>{showPeerShare ? "Close peer sharing" : "Share with another browser"}</button>{showPeerShare && <Suspense fallback={<p>Loading peer sharing…</p>}><PeerCatalogShare /></Suspense>}<h3>Catalog response time</h3><button className="dark-button" disabled={measuring} onClick={() => void measureCatalog()}>Measure 5 REST requests</button><p role="status">{performanceStatus}</p>
       </section>
       <section className="engineering-panel">
         <h2>Spatial commerce</h2>
         <p>Generic product-type geometry, not a precise manufacturer model. Immersive AR needs a compatible device and HTTPS or localhost.</p>
-        <div className="engineering-actions"><button className="dark-button" onClick={() => setShow3D(value => !value)}>{show3D ? 'Hide 3D' : 'Try 3D'}</button><button className="dark-button" onClick={() => setShowAR(value => !value)}>{showAR ? 'Close AR' : 'Try WebXR'}</button></div>
-        <Suspense fallback={<p>Loading spatial tools…</p>}>{show3D && <Product3DViewer type="chair" fallbackImage="/product-image-fallback.svg" />}{showAR && <ARPreview />}</Suspense>
+        <label>Product type<select value={spatialType} onChange={event => setSpatialType(event.target.value as Product3DType)}>{spatialTypes.map(type => <option key={type} value={type}>{type}</option>)}</select></label><div className="engineering-actions"><button className="dark-button" onClick={() => setShow3D(value => !value)}>{show3D ? 'Hide 3D' : 'Try 3D'}</button><button className="dark-button" onClick={() => setShowAR(value => !value)}>{showAR ? 'Close AR' : 'Try WebXR'}</button></div>
+        <Suspense fallback={<p>Loading spatial tools…</p>}>{show3D && <SpatialPreview type={spatialType} fallbackImage="/product-image-fallback.svg" />}{showAR && <ARPreview key={spatialType} type={spatialType} />}</Suspense>
       </section>
       <section className="engineering-panel" id="catalog">
         <h2>Catalog integrity</h2>

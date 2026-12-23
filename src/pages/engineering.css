@@ -12,3 +12,5 @@
 .skill-map dt { font-weight: bold; margin-bottom: 6px; }
 .skill-map dd { margin: 0; line-height: 1.4; }
 @media (max-width: 760px) { .engineering-grid, .skill-map { grid-template-columns: 1fr; } }
+
+.engineering-panel textarea { padding:10px; border:1px solid #c7c6bf; border-radius:8px; width:100%; font:inherit; resize:vertical; }

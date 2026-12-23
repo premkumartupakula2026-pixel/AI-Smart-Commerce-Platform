@@ -11,16 +11,16 @@ The lab shows evidence for the 17 Novac interview skills:
 | REST APIs | Swagger/OpenAPI, catalog/commerce REST endpoints and graph gateway |
 | SQL/PostgreSQL | JPA + PostgreSQL, indexed catalog, transactions and relationships |
 | JavaScript / React / TypeScript | Storefront components, request state, typed contracts, native browser APIs |
-| Three.js / WebGL | React Three Fiber viewer with controlled camera and browser fallback |
-| WebXR | Real immersive-ar session and floor hit-test marker; tap/select to place a generic chair |
+| Three.js / WebGL | React Three Fiber viewer, explicit zoom, WebGL 2 preflight, context-loss handling and image/error boundary fallback |
+| WebXR | Real immersive-ar session and floor hit-test marker; tap/select to place five generic product types with approximate dimensions |
 | LLM | Gemini integration, optional API key and model configuration |
 | Agentic AI / tool calling | Existing assistant executes validated shopping tools; separate read-only graph |
-| LangChain / LangGraph | Python graph: validate → LangChain catalog_search → rank; deterministic workflow, not an LLM planner |
-| WebSocket | Read-only ping/pong through Spring WebSocket; configured origins only |
-| WebRTC | Two local peers negotiate an actual data channel; no camera, TURN, remote signaling, or remote call claim |
-| Docker / Kubernetes | Four-service local Compose; application deployments and ingress example |
-| AWS / CI/CD | GitHub Actions tests, AWS ECR/EKS/RDS deployment procedure below |
-| System design / performance | Pagination limits, single projection query for type previews, lazy spatial modules; request elapsed time measured on demand |
+| LangChain / LangGraph | Python graph: validate → optional Gemini native function choice → LangChain catalog_search → verify/rank → compare; deterministic fallback |
+| WebSocket | Read-only ping/pong plus committed stock notifications subscribed by product ID; configured origins only |
+| WebRTC | Local peer test and manual two-browser offer/answer pairing for product UUID sharing; optional STUN, no guaranteed cross-network connectivity or camera |
+| Docker / Kubernetes | Four-service local Compose; Kubernetes workload, disposable kind cluster smoke test script and manual workflow |
+| AWS / CI/CD | GitHub Actions frontend/browser/Java/PostgreSQL/graph checks; manual AWS ECR OIDC publishing workflow, S3 asset script, and deployment procedure below |
+| System design / performance | Pagination limits, single projection query for type previews, lazy spatial modules; five browser request timings and bounded Python API benchmark; row locks for checkout inventory |
 
 ## AWS deployment example (not provisioned or tested)
 
@@ -35,7 +35,7 @@ AWS resources can incur charges. This is a deployment recipe, not an existing li
 4. Create the namespace's Kubernetes Secret `shopsense-secrets` securely with DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD, JWT_SECRET and optionally GEMINI_API_KEY/GEMINI_MODEL. Set RDS SSL in the JDBC URL. Create TLS secret `shopsense-tls` using the chosen certificate management system. Keep demo accounts disabled. Rotate any existing demo credentials and default JWT secrets before public exposure.
 5. Inspect and apply the manifests; check rollout and application health. Run the engineering lab and demo on the TLS hostname. CI verifies source; continuous production deployment must be deliberately configured using OIDC, scoped IAM, approvals and rollback.
 
-**Before scaling:** replace automatic schema updates/seed execution with versioned migrations; use a managed external broker for cross-instance notifications and implement authenticated WebRTC signaling/TURN for remote support. One backend replica in the example avoids concurrent seeding. Add rate limiting, secret rotation, load tests, backups, observability, and catalog supplier data before production.
+**Before scaling:** replace automatic schema updates/seed execution with versioned migrations; use a managed external broker for cross-instance notifications and implement authenticated automated WebRTC signaling/TURN for remote support. One backend replica in the example avoids concurrent seeding. Add rate limiting, secret rotation, load tests, backups, observability, and catalog supplier data before production.
 
 ## Verification
 - Java: `mvn -f backend/pom.xml test`
@@ -44,3 +44,14 @@ AWS resources can incur charges. This is a deployment recipe, not an existing li
 - Compose: `docker compose up --build`; test buttons in the lab on a running stack.
 - Verify AR on an AR-compatible HTTPS device; desktop fallback is expected.
 - See [catalog data and photo sources](catalog-images.md).
+
+## Practical verification additions
+
+- Run frontend browser tests with npm ci, npm run build, npm install --no-save --package-lock=false @playwright/test@1.56.1, npx playwright install chromium, and npx playwright test --config=playwright.config.mjs. Tests exercise on-demand rendering bundle, forced WebGL fallback and two-tab WebRTC transfer. Actual GPU and compatible AR device testing are still required.
+- CI runs purchase and concurrent last-unit checkout regressions against its isolated PostgreSQL service. The test defaults to a disposable H2 database locally. Never set SHOPSENSE_TEST_DB_* to an existing/live database: the test schema is create/drop.
+- Inventory is locked in checkout transactions; stock notifications only emit public product IDs and stock after commit. Notifications are in-process; use a broker for multiple replicas. Admin edits do not yet broadcast.
+- Use `python scripts/catalog-performance.py --requests 20` against a local Compose stack for a bounded read-only benchmark (up to four concurrent requests). Record actual median/p95/error count; no made-up benchmark results.
+- Run `bash scripts/kind-smoke.sh` on a machine with Docker, kind, kubectl and curl. It builds local images, starts a fresh disposable cluster and PostgreSQL, verifies HTTP and LangGraph; cleans up its own cluster. Or run the manual GitHub workflow. No existing Kubernetes cluster is required.
+- AWS: to publish images, create scoped ECR repositories and configure a GitHub environment `aws-publish` with AWS_REGION variable and AWS_ROLE_ARN secret for OIDC. Limit the role to the protected main branch/environment with ECR permissions only. Manually run AWS ECR image publishing and type PUBLISH. This uploads to existing repositories; it does not provision AWS or deploy EKS. Review costs.
+- For actual product photography you have permission to use: configure a private S3 bucket, CloudFront with origin access control, and a least-privilege AWS CLI principal. Set AWS_S3_BUCKET and ASSET_BASE_URL and run `bash scripts/publish-product-image.sh path/to/photo SKU`. Paste the returned HTTPS URL into the corresponding admin product. The content-hashed object key makes images cacheable; preserve licensing and match actual SKU/variant. No AWS keys in source.
+- [Render deployment and CI-gated CD instructions](RENDER_DEPLOYMENT.md).

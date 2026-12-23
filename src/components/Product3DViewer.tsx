@@ -1,6 +1,7 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { catalogImageError } from '../services/productService'
 import type { Group } from 'three'
 
 export type Product3DType = 'laptop' | 'smartphone' | 'sofa' | 'chair' | 'headphones'
@@ -48,8 +49,14 @@ function HeadphonesModel() {
   </group>
 }
 
-function Scene({ type, autoRotate }: { type: Product3DType; autoRotate: boolean }) {
+function Scene({ type, autoRotate, onContextLoss }: { type: Product3DType; autoRotate: boolean; onContextLoss: () => void }) {
   const modelRef = useRef<Group>(null)
+  const gl = useThree(state => state.gl)
+  useEffect(() => {
+    const lost = (event: Event) => { event.preventDefault(); onContextLoss() }
+    gl.domElement.addEventListener('webglcontextlost', lost)
+    return () => gl.domElement.removeEventListener('webglcontextlost', lost)
+  }, [gl, onContextLoss])
   return <>
     <ambientLight intensity={1.4} />
     <directionalLight position={[4, 6, 5]} intensity={2.2} castShadow />
@@ -68,28 +75,35 @@ function Scene({ type, autoRotate }: { type: Product3DType; autoRotate: boolean 
 function canUseWebGL() {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    const context = canvas.getContext('webgl2')
+    const supported = Boolean(context)
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+    return supported
   } catch {
     return false
   }
 }
 
 export default function Product3DViewer({ type, fallbackImage }: { type: Product3DType; fallbackImage: string }) {
-  const [supported] = useState(() => canUseWebGL())
+  const [supported, setSupported] = useState(() => canUseWebGL())
   const [autoRotate, setAutoRotate] = useState(true)
   const [cameraReset, setCameraReset] = useState(0)
 
+  const [zoom, setZoom] = useState(1)
   if (!supported) {
-    return <div className="three-fallback"><img src={fallbackImage} alt="Product 3D preview unavailable" /><p>Interactive 3D is unavailable in this browser. Showing the catalog image instead.</p></div>
+    return <div className="three-fallback"><img src={fallbackImage} onError={catalogImageError} alt="Product catalog image" /><p>Interactive 3D is unavailable in this browser. Showing the catalog image instead.</p></div>
   }
 
   return <div className="product-3d-viewer">
-    <Canvas key={cameraReset} shadows camera={{ position: [4.5, 3.2, 5.5], fov: 38 }} dpr={[1, 1.5]}>
-      <Scene type={type} autoRotate={autoRotate} />
-    </Canvas>
+    <div className="three-canvas"><Canvas key={`${cameraReset}-${zoom}`} shadows camera={{ position: [4.5 / zoom, 3.2 / zoom, 5.5 / zoom], fov: 38 }} dpr={[1, 1.5]} fallback={<p>WebGL 2 rendering is unavailable.</p>}>
+      <Scene type={type} autoRotate={autoRotate} onContextLoss={() => setSupported(false)} />
+    </Canvas></div>
     <div className="three-controls">
       <button type="button" onClick={() => setAutoRotate((value) => !value)}>{autoRotate ? 'Pause rotation' : 'Start rotation'}</button>
-      <button type="button" onClick={() => setCameraReset((value) => value + 1)}>Reset camera</button>
+      <button type="button" onClick={() => { setZoom(1); setCameraReset(value => value + 1) }}>Reset camera</button>
+      <button type="button" onClick={() => setZoom(value => Math.min(1.5, value + 0.1))} disabled={zoom >= 1.5}>Zoom in</button>
+      <button type="button" onClick={() => setZoom(value => Math.max(0.8, value - 0.1))} disabled={zoom <= 0.8}>Zoom out</button>
     </div>
+    <p className="route-description">Interactive product-type model. Appearance and dimensions are illustrative, not the exact manufacturer model.</p>
   </div>
 }

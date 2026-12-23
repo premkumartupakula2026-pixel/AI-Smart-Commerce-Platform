@@ -1,0 +1,43 @@
+name: AWS ECR image publishing (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PUBLISH to upload images to existing ECR repositories; AWS charges may apply
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH'
+    runs-on: ubuntu-latest
+    environment: aws-publish
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require configured AWS settings
+        run: test -n "$AWS_REGION" && test -n "$AWS_ROLE_ARN"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+      - name: Build and publish immutable image tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+          for repo in shopsense-backend shopsense-agent shopsense-frontend; do
+            aws ecr describe-repositories --repository-names "$repo" >/dev/null
+          done
+          docker build -t "$registry/shopsense-backend:$GITHUB_SHA" backend
+          docker build -t "$registry/shopsense-agent:$GITHUB_SHA" agent-service
+          docker build --build-arg VITE_API_BASE_URL= -t "$registry/shopsense-frontend:$GITHUB_SHA" .
+          for repo in shopsense-backend shopsense-agent shopsense-frontend; do
+            docker push "$registry/$repo:$GITHUB_SHA"
+          done

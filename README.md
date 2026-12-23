@@ -55,3 +55,7 @@ See [Agent reliability update](docs/AGENT_RELIABILITY.md) for the agent's comman
 ## Engineering lab
 
 See [the 17-skill implementation map, runbook, and AWS/Kubernetes deployment example](docs/ENGINEERING_LAB.md). AWS resources are not provisioned by this repository.
+
+### Demonstrate the full stack
+
+The Engineering Lab includes on-demand 3D, mobile WebXR compatibility, live REST measurements, optional Gemini-directed LangGraph tools, and peer product sharing. Product details subscribe to committed checkout stock notifications. See [Render setup](docs/RENDER_DEPLOYMENT.md), [Kubernetes/AWS verification](docs/ENGINEERING_LAB.md), and the [catalog photo policy](docs/catalog-images.md). Actual cloud, GPU, mobile AR and multi-network WebRTC require configured infrastructure and device testing.

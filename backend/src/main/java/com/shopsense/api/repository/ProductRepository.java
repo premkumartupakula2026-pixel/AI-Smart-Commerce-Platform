@@ -5,11 +5,16 @@ import com.shopsense.api.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.id in :ids order by p.id")
+    List<Product> lockForCheckout(List<UUID> ids);
     Optional<Product> findFirstBySlugOrderByIdAsc(String slug);
     @Query("select p from Product p where p.imageUrl is not null and p.imageUrl <> '' and (p.tags is null or p.tags not like '%illustrative-image%') order by p.name, p.id")
     List<Product> findPhotographed(org.springframework.data.domain.Pageable pageable);

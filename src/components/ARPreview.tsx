@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import type { Product3DType } from './Product3DViewer'
 
-export default function ARPreview() {
-  const [status, setStatus] = useState('Place a generic chair on a detected surface.')
+export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) {
+  const [status, setStatus] = useState('Place an illustrative ' + type + ' on a detected surface.')
   const [active, setActive] = useState(false)
   const sessionRef = useRef<XRSession | null>(null)
   const mounted = useRef(false)
@@ -28,9 +29,26 @@ export default function ARPreview() {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material)
       mesh.position.set(x, y, z); chair.add(mesh); meshes.push(mesh)
     }
-    box(0, 0.45, 0, 0.5, 0.07, 0.5)
-    box(0, 0.7, -0.22, 0.5, 0.5, 0.06)
-    for (const x of [-0.19, 0.19]) for (const z of [-0.19, 0.19]) box(x, 0.2, z, 0.05, 0.4, 0.05)
+    if (type === 'chair') {
+      box(0, 0.45, 0, 0.5, 0.07, 0.5)
+      box(0, 0.7, -0.22, 0.5, 0.5, 0.06)
+      for (const x of [-0.19, 0.19]) for (const z of [-0.19, 0.19]) box(x, 0.2, z, 0.05, 0.4, 0.05)
+    } else if (type === 'sofa') {
+      box(0, 0.3, 0, 1.9, 0.35, 0.8)
+      box(0, 0.65, -0.32, 1.9, 0.7, 0.16)
+      for (const x of [-0.87, 0.87]) box(x, 0.48, 0, 0.16, 0.5, 0.8)
+    } else if (type === 'laptop') {
+      box(0, 0.012, 0, 0.34, 0.024, 0.24)
+      box(0, 0.12, -0.115, 0.34, 0.22, 0.015)
+    } else if (type === 'smartphone') {
+      box(0, 0.006, 0, 0.076, 0.012, 0.15)
+    } else {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.01, 12, 32, Math.PI), material)
+      band.position.y = 0.11
+      chair.add(band); meshes.push(band)
+      box(-0.085, 0.065, 0, 0.034, 0.08, 0.05)
+      box(0.085, 0.065, 0, 0.034, 0.08, 0.05)
+    }
     chair.visible = false; scene.add(chair)
     scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 2.5))
     const reticle = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }))
@@ -72,7 +90,7 @@ export default function ARPreview() {
         if (pose) reticle.matrix.fromArray(pose.transform.matrix)
         renderer?.render(scene, camera)
       })
-      if (mounted.current) setStatus('Scan a floor, then tap the surface marker to place the demo chair.')
+      if (mounted.current) setStatus('Scan a surface, then tap its marker to place the illustrative ' + type + '.')
     } catch {
       if (session) await session.end().catch(() => undefined)
       cleanup()

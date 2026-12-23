@@ -9,6 +9,11 @@ services:
       - "5432:5432"
     volumes:
       - shopsense-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsense -d shopsense"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   backend:
     build: ./backend
@@ -22,15 +27,19 @@ services:
       LANGGRAPH_URL: http://agent:8000
       SHOPSENSE_DEMO_ACCOUNTS_ENABLED: ${SHOPSENSE_DEMO_ACCOUNTS_ENABLED:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     ports:
       - "8081:8080"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   agent:
     build: ./agent-service
     environment:
       CATALOG_URL: http://backend:8080
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     depends_on:
       - backend
 

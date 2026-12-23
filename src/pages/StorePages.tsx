@@ -1,5 +1,5 @@
 import { catalogImageError, productHref } from '../services/productService'
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   createOrder,
@@ -25,17 +25,9 @@ import { useCommerce } from '../context/CommerceContext'
 import '../interaction.css'
 import '../compare.css'
 
-const Product3DViewer = lazy(() => import('../components/Product3DViewer'))
-
-function supported3DType(category: string, productType: string, name: string): 'laptop' | 'smartphone' | 'sofa' | 'chair' | 'headphones' | null {
-  const text = `${category} ${productType} ${name}`.toLowerCase()
-  if (text.includes('laptop')) return 'laptop'
-  if (text.includes('smartphone') || text.includes('phone')) return 'smartphone'
-  if (text.includes('sofa')) return 'sofa'
-  if (text.includes('office chair') || text.includes('chair')) return 'chair'
-  if (text.includes('headphone') || text.includes('headset')) return 'headphones'
-  return null
-}
+import { useLiveStock } from '../components/useLiveStock'
+import SpatialPreview from '../components/SpatialPreview'
+import { supported3DType } from '../components/spatialTypes'
 
 export function RoutePage({ title, description, action }: { title: string; description: string; action: string }) {
   const navigate = useNavigate()
@@ -447,6 +439,11 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
   const [reviewText, setReviewText] = useState('')
   const [reviewRating, setReviewRating] = useState(5)
   const [show3D, setShow3D] = useState(false)
+  const updateLiveStock = useCallback((stock: number) => {
+    setProduct(current => current ? { ...current, stock, inStock: stock > 0 } : current)
+    setQuantity(current => Math.min(current, Math.max(stock, 1)))
+  }, [])
+  const inventoryStatus = useLiveStock(product?.id, updateLiveStock)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -526,15 +523,11 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
 
       <div className="detail-layout">
         <div className="detail-image">
-          {show3D ? (
-            <Suspense fallback={<p className="route-description">Loading 3D viewer...</p>}>
-              {supported3DType(product.category, product.productType || '', product.name) && (
-                <Product3DViewer
-                  type={supported3DType(product.category, product.productType || '', product.name)!}
-                  fallbackImage={product.image}
-                />
-              )}
-            </Suspense>
+          {show3D && supported3DType(product.category, product.productType || '', product.name) ? (
+            <SpatialPreview
+              type={supported3DType(product.category, product.productType || '', product.name)!}
+              fallbackImage={product.image}
+            />
           ) : <img onError={catalogImageError} src={product.image} alt={`${product.name} product image`} />}
         </div>
 
@@ -549,7 +542,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
             {product.oldPrice && <><del>{product.oldPrice}</del><span className="discount-badge">{discount}% off</span></>}
           </div>
 
-          <p className="stock-status">{product.inStock ? `${product.stock} available` : 'Out of stock'}</p>
+          <p className="stock-status">{product.inStock ? `${product.stock} available` : 'Out of stock'}</p><p className="route-description" role="status">{inventoryStatus}</p>
           <div className="quantity-control">
             <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity">−</button>
             <span>{quantity}</span>
@@ -563,7 +556,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
               </button>
             )}
             {supported3DType(product.category, product.productType || '', product.name) && (
-              <Link className="secondary-button route-action" to="/engineering">Try AR placement demo</Link>
+              <Link className="secondary-button route-action" to={`/engineering?preview=${supported3DType(product.category, product.productType || "", product.name)}`}>Try AR placement demo</Link>
             )}
             <button className="dark-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
             <button className="secondary-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag(true)}>Add to bag &amp; checkout</button>
