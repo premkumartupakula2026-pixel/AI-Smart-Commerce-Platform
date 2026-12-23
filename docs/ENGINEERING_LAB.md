@@ -12,7 +12,7 @@ The lab shows evidence for the 17 Novac interview skills:
 | SQL/PostgreSQL | JPA + PostgreSQL, indexed catalog, transactions and relationships |
 | JavaScript / React / TypeScript | Storefront components, request state, typed contracts, native browser APIs |
 | Three.js / WebGL | React Three Fiber viewer, explicit zoom, WebGL 2 preflight, context-loss handling and image/error boundary fallback |
-| WebXR | Real immersive-ar session and floor hit-test marker; tap/select to place a generic chair |
+| WebXR | Real immersive-ar session and floor hit-test marker; tap/select to place five generic product types with approximate dimensions |
 | LLM | Gemini integration, optional API key and model configuration |
 | Agentic AI / tool calling | Existing assistant executes validated shopping tools; separate read-only graph |
 | LangChain / LangGraph | Python graph: validate → optional Gemini native function choice → LangChain catalog_search → verify/rank → compare; deterministic fallback |
@@ -47,8 +47,8 @@ AWS resources can incur charges. This is a deployment recipe, not an existing li
 
 ## Practical verification additions
 
-- Run frontend browser tests with npm ci, npm run build, npm install --no-save --package-lock=false @playwright/test@1.56.1, npx playwright install chromium, and npx playwright test --config=playwright.config.mjs. Tests exercise on-demand rendering bundle, forced WebGL fallback and WebRTC offer creation. Actual GPU and compatible AR device testing are still required.
-- CI runs the purchase regression against its isolated PostgreSQL service. The test defaults to a disposable H2 database locally. Never set SHOPSENSE_TEST_DB_* to an existing/live database: the test schema is create/drop.
+- Run frontend browser tests with npm ci, npm run build, npm install --no-save --package-lock=false @playwright/test@1.56.1, npx playwright install chromium, and npx playwright test --config=playwright.config.mjs. Tests exercise on-demand rendering bundle, forced WebGL fallback and two-tab WebRTC transfer. Actual GPU and compatible AR device testing are still required.
+- CI runs purchase and concurrent last-unit checkout regressions against its isolated PostgreSQL service. The test defaults to a disposable H2 database locally. Never set SHOPSENSE_TEST_DB_* to an existing/live database: the test schema is create/drop.
 - Inventory is locked in checkout transactions; stock notifications only emit public product IDs and stock after commit. Notifications are in-process; use a broker for multiple replicas. Admin edits do not yet broadcast.
 - Use `python scripts/catalog-performance.py --requests 20` against a local Compose stack for a bounded read-only benchmark (up to four concurrent requests). Record actual median/p95/error count; no made-up benchmark results.
 - Run `bash scripts/kind-smoke.sh` on a machine with Docker, kind, kubectl and curl. It builds local images, starts a fresh disposable cluster and PostgreSQL, verifies HTTP and LangGraph; cleans up its own cluster. Or run the manual GitHub workflow. No existing Kubernetes cluster is required.

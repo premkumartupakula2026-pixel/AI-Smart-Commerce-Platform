@@ -556,7 +556,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
               </button>
             )}
             {supported3DType(product.category, product.productType || '', product.name) && (
-              <Link className="secondary-button route-action" to="/engineering">Try AR placement demo</Link>
+              <Link className="secondary-button route-action" to={`/engineering?preview=${supported3DType(product.category, product.productType || "", product.name)}`}>Try AR placement demo</Link>
             )}
             <button className="dark-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
             <button className="secondary-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag(true)}>Add to bag &amp; checkout</button>

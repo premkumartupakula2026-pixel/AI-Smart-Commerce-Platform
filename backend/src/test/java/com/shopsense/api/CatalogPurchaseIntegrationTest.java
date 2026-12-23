@@ -18,6 +18,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -85,5 +87,39 @@ class CatalogPurchaseIntegrationTest {
         assertEquals(5, products.findById(id).orElseThrow().getStock());
         assertTrue(events.stream(StockChanged.class).anyMatch(event -> event.productId().equals(id) && event.stock() == 5));
         mvc.perform(get("/api/cart").header("Authorization", "Bearer " + token)).andExpect(status().isOk()).andExpect(jsonPath("$.itemCount").value(0));
+    }
+    private String createTestSession(String email) throws Exception {
+        String reply = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"firstName\":\"Test\",\"lastName\":\"Shopper\",\"email\":\"" + email + "\",\"password\":\"test-only-password\"}"))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return json.readTree(reply).get("token").asText();
+    }
+
+    private int checkout(String token) {
+        try {
+            return mvc.perform(post("/api/orders").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"shipping\":{\"fullName\":\"Test Shopper\",\"phone\":\"1234567890\",\"address\":\"Test address\",\"city\":\"Test City\",\"state\":\"Test State\",\"postalCode\":\"000000\",\"country\":\"India\"}}"))
+                .andReturn().getResponse().getStatus();
+        } catch (Exception ex) { throw new IllegalStateException(ex); }
+    }
+
+    @Test void concurrentCheckoutCannotOversellLastUnit() throws Exception {
+        Product product = products.findFirstBySlugOrderByIdAsc("apple-airpods-pro").orElseThrow();
+        product.setStock(1);
+        UUID id = products.saveAndFlush(product).getId();
+        String first = createTestSession("concurrent-first@example.invalid");
+        String second = createTestSession("concurrent-second@example.invalid");
+        for (String token : java.util.List.of(first, second)) {
+            mvc.perform(post("/api/cart/items").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"productId\":\"" + id + "\",\"quantity\":1}"))
+                .andExpect(status().isOk());
+        }
+        CompletableFuture<Integer> a = CompletableFuture.supplyAsync(() -> checkout(first));
+        CompletableFuture<Integer> b = CompletableFuture.supplyAsync(() -> checkout(second));
+        int statusA = a.get(15, TimeUnit.SECONDS);
+        int statusB = b.get(15, TimeUnit.SECONDS);
+        assertTrue((statusA == 201 && statusB == 409) || (statusA == 409 && statusB == 201),
+            "Expected one successful purchase and one stock conflict, got " + statusA + " and " + statusB);
+        assertEquals(0, products.findById(id).orElseThrow().getStock());
     }
 }

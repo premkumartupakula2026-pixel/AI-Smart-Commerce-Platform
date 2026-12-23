@@ -1,12 +1,14 @@
 import { productHref } from '../services/productService'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { Product3DType } from '../components/Product3DViewer'
 import { apiUrl, getProducts } from '../services/productService'
 import './engineering.css'
 
 import SpatialPreview from '../components/SpatialPreview'
 const ARPreview = lazy(() => import('../components/ARPreview'))
 const PeerCatalogShare = lazy(() => import('../components/PeerCatalogShare'))
+const spatialTypes: Product3DType[] = ['chair', 'sofa', 'laptop', 'smartphone', 'headphones']
 const categories = ['electronics', 'home-kitchen', 'groceries', 'fashion', 'beauty', 'sports-fitness', 'travel', 'furniture-decor', 'gaming', 'books-stationery', 'automotive', 'pet-supplies']
 type GraphResult = { mode: string; trace: string[]; products: { id: string; slug: string; name: string; price: number; stock: number; rating: number; brand: string }[]; summary?: { returned: number; ranking: string; keywords: string; lowestPrice: number | null; budgetRemainingOnLowest: number | null } }
 const skills = [
@@ -40,6 +42,9 @@ function waitForIce(peer: RTCPeerConnection) {
 }
 
 export function EngineeringPage() {
+  const [params] = useSearchParams()
+  const requestedType = params.get('preview') as Product3DType | null
+  const [spatialType, setSpatialType] = useState<Product3DType>(requestedType && spatialTypes.includes(requestedType) ? requestedType : 'chair')
   const [category, setCategory] = useState('electronics')
   const [budget, setBudget] = useState('10000')
   const [preference, setPreference] = useState('')
@@ -174,8 +179,8 @@ export function EngineeringPage() {
       <section className="engineering-panel">
         <h2>Spatial commerce</h2>
         <p>Generic product-type geometry, not a precise manufacturer model. Immersive AR needs a compatible device and HTTPS or localhost.</p>
-        <div className="engineering-actions"><button className="dark-button" onClick={() => setShow3D(value => !value)}>{show3D ? 'Hide 3D' : 'Try 3D'}</button><button className="dark-button" onClick={() => setShowAR(value => !value)}>{showAR ? 'Close AR' : 'Try WebXR'}</button></div>
-        <Suspense fallback={<p>Loading spatial tools…</p>}>{show3D && <SpatialPreview type="chair" fallbackImage="/product-image-fallback.svg" />}{showAR && <ARPreview />}</Suspense>
+        <label>Product type<select value={spatialType} onChange={event => setSpatialType(event.target.value as Product3DType)}>{spatialTypes.map(type => <option key={type} value={type}>{type}</option>)}</select></label><div className="engineering-actions"><button className="dark-button" onClick={() => setShow3D(value => !value)}>{show3D ? 'Hide 3D' : 'Try 3D'}</button><button className="dark-button" onClick={() => setShowAR(value => !value)}>{showAR ? 'Close AR' : 'Try WebXR'}</button></div>
+        <Suspense fallback={<p>Loading spatial tools…</p>}>{show3D && <SpatialPreview type={spatialType} fallbackImage="/product-image-fallback.svg" />}{showAR && <ARPreview key={spatialType} type={spatialType} />}</Suspense>
       </section>
       <section className="engineering-panel" id="catalog">
         <h2>Catalog integrity</h2>

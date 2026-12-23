@@ -46,7 +46,7 @@ public class CatalogStockSocket extends TextWebSocketHandler {
                 subscription.connection().sendMessage(new TextMessage("stock " + event.productId() + " " + event.stock()));
             } catch (IOException | RuntimeException failure) {
                 connections.remove(entry.getKey(), subscription);
-                try { subscription.connection().close(); } catch (IOException ignored) { }
+                try { subscription.connection().close(); } catch (IOException | RuntimeException ignored) { }
             }
         }
     }

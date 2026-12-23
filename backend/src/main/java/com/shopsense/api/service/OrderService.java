@@ -36,7 +36,7 @@ public class OrderService {
     @Transactional
     public OrderResponse create(String email, CreateOrderRequest request) {
         User user = users.findByEmailIgnoreCase(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-        Cart cart = carts.findByUserEmailIgnoreCase(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty"));
+        Cart cart = carts.lockForCheckout(user.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty"));
         if (cart.getItems().isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty");
 
         // Lock inventory in one consistent order so concurrent checkouts cannot oversell stock.

@@ -21,12 +21,26 @@ test('3D bundle loads on demand, with a catalog image fallback without WebGL2', 
   await expect(page.locator('.three-fallback img')).toHaveCount(0)
 })
 
-test('engineering panel offers a real peer connection code', async ({ page }) => {
-  await page.goto('/engineering')
-  await page.getByRole('button', {name: 'Share with another browser'}).click()
+test('two browser tabs exchange a product UUID over a WebRTC data channel', async ({ page, context }) => {
+  const other = await context.newPage()
+  for (const tab of [page, other]) {
+    await tab.goto('/engineering')
+    await tab.getByRole('button', {name: 'Share with another browser'}).click()
+  }
   await page.getByRole('button', {name: 'Create offer'}).click()
-  await expect(page.getByLabel('Connection code to share privately')).toBeVisible({timeout: 15000})
-  const signal = JSON.parse(await page.getByLabel('Connection code to share privately').inputValue())
-  expect(signal.type).toBe('offer')
-  expect(signal.sdp).toContain('m=application')
+  const offerField = page.getByLabel('Connection code to share privately')
+  await expect(offerField).toBeVisible({timeout: 15000})
+  const offer = await offerField.inputValue()
+  expect(JSON.parse(offer).sdp).toContain('m=application')
+  await other.getByLabel('Received connection code').fill(offer)
+  await other.getByRole('button', {name: 'Create answer'}).click()
+  const answerField = other.getByLabel('Connection code to share privately')
+  await expect(answerField).toBeVisible({timeout: 15000})
+  await page.getByLabel('Received connection code').fill(await answerField.inputValue())
+  await page.getByRole('button', {name: 'Apply answer'}).click()
+  await expect(page.getByRole('button', {name: 'Send product'})).toBeDisabled()
+  await page.getByLabel('Product UUID').fill('11111111-1111-4111-8111-111111111111')
+  await expect(page.getByRole('button', {name: 'Send product'})).toBeEnabled({timeout: 15000})
+  await page.getByRole('button', {name: 'Send product'}).click()
+  await expect(other.getByRole('link', {name:'Open received product'})).toHaveAttribute('href','/products/id/11111111-1111-4111-8111-111111111111')
 })
