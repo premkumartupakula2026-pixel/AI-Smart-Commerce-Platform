@@ -1,0 +1,138 @@
+# Example workload; configure images, ingress TLS and the externally provisioned PostgreSQL secret before applying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopsense-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shopsense-backend}
+  template:
+    metadata:
+      labels: {app: shopsense-backend}
+    spec:
+      containers:
+        - name: backend
+          image: shopsense-backend:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          envFrom:
+            - secretRef:
+                name: shopsense-secrets
+          env:
+            - {name: FRONTEND_URL, value: "https://shopsense.example.com"}
+            - {name: LANGGRAPH_URL, value: "http://shopsense-agent:8000"}
+            - {name: SHOPSENSE_DEMO_ACCOUNTS_ENABLED, value: "false"}
+          startupProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            failureThreshold: 40
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shopsense-backend
+spec:
+  selector: {app: shopsense-backend}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopsense-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shopsense-agent}
+  template:
+    metadata:
+      labels: {app: shopsense-agent}
+    spec:
+      containers:
+        - name: agent
+          image: shopsense-agent:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: CATALOG_URL, value: "http://shopsense-backend:8080"}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shopsense-agent
+spec:
+  selector: {app: shopsense-agent}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopsense-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shopsense-frontend}
+  template:
+    metadata:
+      labels: {app: shopsense-frontend}
+    spec:
+      containers:
+        - name: frontend
+          image: shopsense-frontend:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 80}]
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shopsense-frontend
+spec:
+  selector: {app: shopsense-frontend}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shopsense
+spec:
+  tls:
+    - hosts: [shopsense.example.com]
+      secretName: shopsense-tls
+  rules:
+    - host: shopsense.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: shopsense-backend
+                port: {number: 8080}
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: shopsense-backend
+                port: {number: 8080}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shopsense-frontend
+                port: {number: 80}

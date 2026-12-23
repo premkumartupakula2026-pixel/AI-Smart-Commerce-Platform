@@ -1,3 +1,4 @@
+import { catalogImageError } from '../services/productService'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -271,7 +272,7 @@ export function ShopPage() {
                 <article className={`product-card ${product.tone}`} key={product.id || product.name}>
                   <div className="product-image">
                     <Link to={`/products/${product.slug}`}>
-                      <img src={product.image} alt={product.name} loading="lazy" />
+                      <img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" />
                     </Link>
                     <button
                       type="button"
@@ -437,7 +438,6 @@ export function ProductDetailsPage() {
   const [reviewText, setReviewText] = useState('')
   const [reviewRating, setReviewRating] = useState(5)
   const [show3D, setShow3D] = useState(false)
-  const [arMessage, setArMessage] = useState('')
 
   useEffect(() => {
     fetch(apiUrl(`/api/products/slug/${encodeURIComponent(slug)}`))
@@ -530,13 +530,13 @@ export function ProductDetailsPage() {
                 />
               )}
             </Suspense>
-          ) : <img src={product.image} alt={`${product.name} product image`} />}
+          ) : <img onError={catalogImageError} src={product.image} alt={`${product.name} product image`} />}
         </div>
 
         <div className="detail-copy">
           <p className="eyebrow">{product.category} · {product.brand}</p>
           <h1>{product.name}</h1>
-          <p className="detail-short-description">{product.shortDescription}</p>
+          <p className="detail-short-description">{product.shortDescription}</p>{product.tags?.includes("demo-catalog") && <p className="route-description">Demo listing: prices, inventory and specifications are illustrative. <Link to="/engineering#catalog">Photo credits and catalog notes</Link>.</p>}
           <p className="rating">★ {product.rating} · {reviews?.reviewCount ?? product.reviewCount ?? 0} reviews</p>
 
           <div className="detail-price">
@@ -558,24 +558,14 @@ export function ProductDetailsPage() {
               </button>
             )}
             {supported3DType(product.category, product.productType || '', product.name) && (
-              <button className="secondary-button route-action" type="button" onClick={async () => {
-                const xr = (navigator as Navigator & { xr?: { isSessionSupported?: (mode: string) => Promise<boolean> } }).xr
-                if (!xr?.isSessionSupported) {
-                  setArMessage('WebXR is unavailable here. Use the 3D viewer or open this page over HTTPS on a compatible mobile device.')
-                  return
-                }
-                const supported = await xr.isSessionSupported('immersive-ar')
-                setArMessage(supported
-                  ? 'Your browser supports immersive AR, but the placement session is not connected yet. Interactive 3D is available now.'
-                  : 'Immersive AR is not supported on this device. Interactive 3D is available instead.')
-              }}>View in your space</button>
+              <Link className="secondary-button route-action" to="/engineering">Try AR placement demo</Link>
             )}
             <button className="dark-button route-action" disabled={!product.inStock} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
             <button className="dark-button route-action" onClick={() => void handleToggleWishlist()}>{wishlistSaved ? 'Saved to wishlist' : 'Save to wishlist'} <span>♡</span></button>
           </div>
 
           {message && <p className="route-description detail-message" role="status">{message}</p>}
-          {arMessage && <p className="route-description detail-message" role="status">{arMessage}</p>}
+          
 
           <div className="spec-grid">
             <span>Material<strong>{product.material || 'Not specified'}</strong></span>
@@ -680,7 +670,7 @@ export function CartPage() {
           <div>
             {cart.items.map((item) => (
               <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '120px 1fr auto', alignItems: 'center', gap: 16, border: '1px solid #e7dfd5', borderRadius: 12, padding: 12, marginBottom: 12 }}>
-                <img src={item.imageUrl || '/product-image-fallback.svg'} alt={item.productName} style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8 }} />
+                <img onError={catalogImageError} src={item.imageUrl || '/product-image-fallback.svg'} alt={item.productName} style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8 }} />
                 <div>
                   <strong>{item.productName}</strong>
                   <div>₹{item.unitPrice.toLocaleString('en-IN')}</div>
@@ -785,7 +775,7 @@ export function WishlistPage() {
             <article className="product-card" key={item.productId}>
               <div className="product-image">
                 <Link to={`/products/${item.productSlug}`}>
-                  <img src={item.imageUrl || '/product-image-fallback.svg'} alt={item.productName} />
+                  <img onError={catalogImageError} src={item.imageUrl || '/product-image-fallback.svg'} alt={item.productName} />
                 </Link>
                 <button type="button" className="heart-button liked" aria-label="Remove from wishlist" onClick={() => void toggleWishlist(item.productId)}>♥</button>
               </div>
@@ -842,5 +832,5 @@ export function OrderDetailPage() {
   useEffect(() => { void getOrder(id).then(setOrder).catch((reason) => setError(reason instanceof Error ? reason.message : 'Unable to load order')) }, [id])
   if (error) return <RoutePage title="Order unavailable" description={error} action="Return home" />
   if (!order) return <RoutePage title="Loading order" description="Preparing your order details." action="Return home" />
-  return <main className="route-page order-detail-page"><Link className="brand route-brand" to="/"><span className="brand-mark">S</span><span>ShopSense <i>AI</i></span></Link><Link className="text-link" to="/orders">← Order history</Link><div className="order-detail-heading"><div><p className="eyebrow">Order placed {new Date(order.createdAt).toLocaleDateString()}</p><h1>Order #{order.id.slice(0, 8)}</h1></div><span className="status-pill">{order.status}</span></div><div className="order-detail-layout"><section><h2>Items in this order</h2>{order.items.map((item) => <div className="order-detail-item" key={item.id}><img src={item.imageUrl} alt="" /><div><strong>{item.productName}</strong><span>{item.quantity} × ₹{item.unitPrice.toLocaleString('en-IN')}</span></div><strong>₹{item.lineTotal.toLocaleString('en-IN')}</strong></div>)}</section><aside className="order-summary-card"><h2>Delivery</h2><p>{order.shippingDetails.fullName}<br />{order.shippingDetails.address}<br />{order.shippingDetails.city}, {order.shippingDetails.state} {order.shippingDetails.postalCode}<br />{order.shippingDetails.country}</p><hr /><div><span>Subtotal</span><strong>₹{order.subtotal.toLocaleString('en-IN')}</strong></div><div><span>Shipping</span><strong>{order.shipping ? `₹${order.shipping.toLocaleString('en-IN')}` : 'Free'}</strong></div><div className="order-total"><span>Total</span><strong>₹{order.total.toLocaleString('en-IN')}</strong></div></aside></div></main>
+  return <main className="route-page order-detail-page"><Link className="brand route-brand" to="/"><span className="brand-mark">S</span><span>ShopSense <i>AI</i></span></Link><Link className="text-link" to="/orders">← Order history</Link><div className="order-detail-heading"><div><p className="eyebrow">Order placed {new Date(order.createdAt).toLocaleDateString()}</p><h1>Order #{order.id.slice(0, 8)}</h1></div><span className="status-pill">{order.status}</span></div><div className="order-detail-layout"><section><h2>Items in this order</h2>{order.items.map((item) => <div className="order-detail-item" key={item.id}><img onError={catalogImageError} src={item.imageUrl} alt="" /><div><strong>{item.productName}</strong><span>{item.quantity} × ₹{item.unitPrice.toLocaleString('en-IN')}</span></div><strong>₹{item.lineTotal.toLocaleString('en-IN')}</strong></div>)}</section><aside className="order-summary-card"><h2>Delivery</h2><p>{order.shippingDetails.fullName}<br />{order.shippingDetails.address}<br />{order.shippingDetails.city}, {order.shippingDetails.state} {order.shippingDetails.postalCode}<br />{order.shippingDetails.country}</p><hr /><div><span>Subtotal</span><strong>₹{order.subtotal.toLocaleString('en-IN')}</strong></div><div><span>Shipping</span><strong>{order.shipping ? `₹${order.shipping.toLocaleString('en-IN')}` : 'Free'}</strong></div><div className="order-total"><span>Total</span><strong>₹{order.total.toLocaleString('en-IN')}</strong></div></aside></div></main>
 }

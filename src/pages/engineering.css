@@ -1,0 +1,14 @@
+.engineering-page { max-width: 1250px; margin: auto; padding-bottom: 48px; }
+.engineering-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 24px 0; }
+.engineering-panel { border: 1px solid #dedbd1; background: #fff; border-radius: 16px; padding: 24px; min-width: 0; }
+.engineering-panel h2 { margin-top: 0; font-size: 1.4rem; }
+.engineering-panel p, .engineering-panel li { line-height: 1.5; overflow-wrap: anywhere; }
+.engineering-panel label { display: grid; gap: 6px; margin: 12px 0; font-weight: 600; }
+.engineering-panel select, .engineering-panel input { padding: 10px; border: 1px solid #c7c6bf; border-radius: 8px; background: #fff; color: inherit; font: inherit; width: 100%; }
+.engineering-panel a { text-decoration: underline; }
+.engineering-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.skill-map { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.skill-map > div { background: #f4f2ec; border-radius: 8px; padding: 12px; }
+.skill-map dt { font-weight: bold; margin-bottom: 6px; }
+.skill-map dd { margin: 0; line-height: 1.4; }
+@media (max-width: 760px) { .engineering-grid, .skill-map { grid-template-columns: 1fr; } }

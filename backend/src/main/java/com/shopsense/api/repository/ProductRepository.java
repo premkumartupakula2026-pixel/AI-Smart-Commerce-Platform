@@ -16,6 +16,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
     List<Product> findByCategory(Category category);
     @Query("select distinct p.brand from Product p order by p.brand asc")
     List<String> findDistinctBrands();
+    @Query("select p.productType, p.imageUrl from Product p where lower(p.category.slug) = lower(:category) order by p.productType, p.slug")
+    List<Object[]> findTypeImagesByCategory(String category);
     @Query("select distinct p.brand from Product p where lower(p.category.slug) = lower(:category) and (:productType is null or lower(p.productType) = lower(:productType)) order by p.brand asc")
     List<String> findDistinctBrandsByCategoryAndType(String category, String productType);
     @Query("select p.productType, count(p), min(p.imageUrl) from Product p where lower(p.category.slug) = lower(:category) group by p.productType order by p.productType asc")
