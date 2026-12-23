@@ -38,7 +38,7 @@ AI responses are grounded in database product records and return the stored prod
 
 ## Environment
 
-Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `GEMINI_API_KEY`, and `VITE_DEMO_MODE`. Set `VITE_DEMO_MODE=false` for production deployments.
+Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and `VITE_DEMO_MODE`. Shared frontend demo login is disabled by default; enable it explicitly with `VITE_DEMO_MODE=true` only for a local demo. Set it to `false` for production deployments.
 
 ## Verification
 
@@ -49,3 +49,5 @@ Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`,
 - Docker: `docker compose build && docker compose up`
 
 See [docs/architecture.md](docs/architecture.md) and [docs/api.md](docs/api.md) for current contracts. Gemini keys belong only in backend environment variables and are intentionally not used by browser code.
+
+See [Agent reliability update](docs/AGENT_RELIABILITY.md) for the agent's command format, safeguards, regression tests, and outstanding deployment limitations.

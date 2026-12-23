@@ -112,7 +112,7 @@ export function logout() {
 
 export async function ensureDemoSession(): Promise<string | null> {
   const saved = localStorage.getItem('shopsense-token')
-  const demoMode = import.meta.env.VITE_DEMO_MODE !== 'false'
+  const demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
   if (!demoMode) return null
   if (demoSessionPromise) return demoSessionPromise
 
@@ -191,7 +191,7 @@ export async function addCartItem(productId: string, quantity = 1): Promise<Cart
     body: JSON.stringify({ productId, quantity }),
   })
   let response = await request()
-  if ((response.status === 401 || response.status === 403) && import.meta.env.VITE_DEMO_MODE !== 'false') {
+  if ((response.status === 401 || response.status === 403) && import.meta.env.VITE_DEMO_MODE === 'true') {
     localStorage.removeItem('shopsense-token')
     localStorage.removeItem('shopsense-user')
     await ensureDemoSession()
