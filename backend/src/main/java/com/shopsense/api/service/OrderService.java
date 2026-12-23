@@ -3,6 +3,11 @@ package com.shopsense.api.service;
 import com.shopsense.api.dto.OrderDtos.*;
 import com.shopsense.api.entity.*;
 import com.shopsense.api.repository.*;
+import com.shopsense.api.config.CatalogStockSocket.StockChanged;
+import org.springframework.context.ApplicationEventPublisher;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,12 +23,14 @@ public class OrderService {
     private final UserRepository users;
     private final CartRepository carts;
     private final ProductRepository products;
+    private final ApplicationEventPublisher events;
 
-    public OrderService(OrderRepository orders, UserRepository users, CartRepository carts, ProductRepository products) {
+    public OrderService(OrderRepository orders, UserRepository users, CartRepository carts, ProductRepository products, ApplicationEventPublisher events) {
         this.orders = orders;
         this.users = users;
         this.carts = carts;
         this.products = products;
+        this.events = events;
     }
 
     @Transactional
@@ -32,9 +39,13 @@ public class OrderService {
         Cart cart = carts.findByUserEmailIgnoreCase(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty"));
         if (cart.getItems().isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty");
 
+        // Lock inventory in one consistent order so concurrent checkouts cannot oversell stock.
+        Map<UUID, Product> locked = products.lockForCheckout(cart.getItems().stream().map(item -> item.getProduct().getId()).distinct().toList())
+            .stream().collect(Collectors.toMap(Product::getId, Function.identity()));
         BigDecimal subtotal = BigDecimal.ZERO;
         for (CartItem item : cart.getItems()) {
-            Product product = products.findById(item.getProduct().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product no longer available"));
+            Product product = locked.get(item.getProduct().getId());
+            if (product == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product no longer available");
             if (product.getStock() < item.getQuantity()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Not enough stock for " + product.getName());
             BigDecimal unitPrice = product.getDiscountPrice() != null ? product.getDiscountPrice() : product.getPrice();
             subtotal = subtotal.add(unitPrice.multiply(BigDecimal.valueOf(item.getQuantity())));
@@ -58,9 +69,10 @@ public class OrderService {
         order.setCountry(request.shipping().country());
 
         for (CartItem cartItem : cart.getItems()) {
-            Product product = products.findById(cartItem.getProduct().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+            Product product = locked.get(cartItem.getProduct().getId());
             product.setStock(product.getStock() - cartItem.getQuantity());
             products.save(product);
+            events.publishEvent(new StockChanged(product.getId(), product.getStock()));
 
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);

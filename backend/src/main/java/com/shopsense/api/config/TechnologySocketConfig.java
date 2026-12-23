@@ -17,7 +17,9 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 @EnableWebSocket
 public class TechnologySocketConfig implements WebSocketConfigurer {
     private final String[] origins;
-    public TechnologySocketConfig(@Value("${shopsense.cors.allowed-origin}") String origins) {
+    private final CatalogStockSocket catalogSocket;
+    public TechnologySocketConfig(@Value("${shopsense.cors.allowed-origin}") String origins, CatalogStockSocket catalogSocket) {
+        this.catalogSocket = catalogSocket;
         this.origins = java.util.Arrays.stream(origins.split(",")).map(String::trim).toArray(String[]::new);
     }
     @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
@@ -34,5 +36,6 @@ public class TechnologySocketConfig implements WebSocketConfigurer {
                 session.sendMessage(new TextMessage("pong " + Instant.now()));
             }
         }, "/ws/technology").setAllowedOrigins(origins);
+        registry.addHandler(catalogSocket, "/ws/catalog").setAllowedOrigins(origins);
     }
 }

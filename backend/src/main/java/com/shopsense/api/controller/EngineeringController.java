@@ -24,18 +24,18 @@ public class EngineeringController {
         this.graphUrl = graphUrl;
         var http = java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
         var factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofSeconds(10));
+        factory.setReadTimeout(Duration.ofSeconds(20));
         this.client = RestClient.builder().requestFactory(factory).build();
     }
     @GetMapping("/shortlist")
-    public JsonNode shortlist(@RequestParam String category, @RequestParam BigDecimal budget) {
-        if (!CATEGORIES.contains(category) || budget.signum() <= 0 || budget.compareTo(new BigDecimal("1000000")) > 0)
+    public JsonNode shortlist(@RequestParam String category, @RequestParam BigDecimal budget, @RequestParam(defaultValue = "") String preference) {
+        if (preference.length() > 240 || !CATEGORIES.contains(category) || budget.signum() <= 0 || budget.compareTo(new BigDecimal("1000000")) > 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid category or budget");
         if (graphUrl.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "LangGraph is not configured");
         try {
             // Host is deployment configuration, never user-controlled.
             return client.post().uri(graphUrl.replaceAll("/+$", "") + "/shortlist")
-                .body(Map.of("category", category, "budget", budget)).retrieve().body(JsonNode.class);
+                .body(Map.of("category", category, "budget", budget, "preference", preference)).retrieve().body(JsonNode.class);
         } catch (RestClientException ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "LangGraph service unavailable");
         }

@@ -6,6 +6,9 @@ import com.shopsense.api.repository.CategoryRepository;
 import com.shopsense.api.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
+import com.shopsense.api.config.CatalogStockSocket.StockChanged;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,19 +22,21 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** End-to-end regression using an isolated in-memory database, never a live database. */
+/** Isolated test database: H2 by default, dedicated throwaway PostgreSQL service in CI. */
 @SpringBootTest(properties = {
-    "spring.datasource.driver-class-name=org.h2.Driver",
-    "spring.datasource.url=jdbc:h2:mem:catalog-purchase;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa",
-    "spring.datasource.password=",
+    "spring.datasource.driver-class-name=${SHOPSENSE_TEST_DB_DRIVER:org.h2.Driver}",
+    "spring.datasource.url=${SHOPSENSE_TEST_DB_URL:jdbc:h2:mem:catalog-purchase;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}",
+    "spring.datasource.username=${SHOPSENSE_TEST_DB_USERNAME:sa}",
+    "spring.datasource.password=${SHOPSENSE_TEST_DB_PASSWORD:}",
     "spring.jpa.hibernate.ddl-auto=create-drop",
     "shopsense.demo.accounts-enabled=false",
     "shopsense.jwt.secret=integration-test-only-secret-at-least-thirty-two-characters"
 })
 @AutoConfigureMockMvc
+@RecordApplicationEvents
 class CatalogPurchaseIntegrationTest {
     @Autowired MockMvc mvc;
+    @Autowired ApplicationEvents events;
     @Autowired ObjectMapper json;
     @Autowired ProductRepository products;
     @Autowired CategoryRepository categories;
@@ -78,6 +83,7 @@ class CatalogPurchaseIntegrationTest {
             .content("{\"shipping\":{\"fullName\":\"Test Shopper\",\"phone\":\"1234567890\",\"address\":\"Test address\",\"city\":\"Test City\",\"state\":\"Test State\",\"postalCode\":\"000000\",\"country\":\"India\"}}"))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.items[0].productId").value(id.toString()));
         assertEquals(5, products.findById(id).orElseThrow().getStock());
+        assertTrue(events.stream(StockChanged.class).anyMatch(event -> event.productId().equals(id) && event.stock() == 5));
         mvc.perform(get("/api/cart").header("Authorization", "Bearer " + token)).andExpect(status().isOk()).andExpect(jsonPath("$.itemCount").value(0));
     }
 }

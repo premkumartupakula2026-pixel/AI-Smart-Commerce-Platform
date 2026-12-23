@@ -17,6 +17,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config=playwright.config.mjs
 
   backend:
     runs-on: ubuntu-latest
@@ -38,7 +41,12 @@ jobs:
       DATABASE_URL: jdbc:postgresql://localhost:5432/shopsense
       DATABASE_USERNAME: shopsense
       DATABASE_PASSWORD: shopsense
-      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters-long
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+      # This is an isolated disposable CI database; never use production credentials here.
+      SHOPSENSE_TEST_DB_DRIVER: org.postgresql.Driver
+      SHOPSENSE_TEST_DB_URL: jdbc:postgresql://localhost:5432/shopsense
+      SHOPSENSE_TEST_DB_USERNAME: shopsense
+      SHOPSENSE_TEST_DB_PASSWORD: shopsense-long
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
