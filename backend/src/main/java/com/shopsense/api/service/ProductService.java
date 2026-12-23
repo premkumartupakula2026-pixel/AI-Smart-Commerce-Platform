@@ -75,6 +75,8 @@ public class ProductService {
             .findFirst()
             .orElse(null);
     }
+    @Transactional(readOnly = true)
+    public List<ProductResponse> photographed() { return products.findTop12ByImageUrlIsNotNullOrderByNameAsc().stream().map(this::toResponse).toList(); }
     public List<String> brands() { return products.findDistinctBrands(); }
     @Transactional(readOnly = true)
     public List<String> brands(String category, String productType) {

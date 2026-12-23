@@ -7,9 +7,11 @@ from app import graph, rank
 class WorkflowTests(unittest.TestCase):
     def test_graph_runs_real_nodes(self):
         rows = [{"id": "1", "slug": "test", "name": "Demo", "stock": 1, "price": 999}]
-        with patch("app.catalog_search.invoke", return_value=rows) as tool:
+        with patch("app.httpx.get") as http_get:
+            http_get.return_value.json.return_value = {"content": rows}
             result = graph.invoke({"category": "electronics", "budget": Decimal("1000")})
-        tool.assert_called_once()
+        http_get.assert_called_once()
+        self.assertEqual(http_get.call_args.kwargs["params"]["maxPrice"], 1000.0)
         self.assertEqual(result["products"][0]["id"], "1")
         self.assertEqual(len(result["trace"]), 3)
 

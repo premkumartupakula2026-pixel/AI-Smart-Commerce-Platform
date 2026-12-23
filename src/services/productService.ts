@@ -392,3 +392,9 @@ export async function deleteAdminProduct(productId: string): Promise<void> {
   const response = await fetch(apiUrl(`/api/products/${encodeURIComponent(productId)}`), { method: 'DELETE', headers: getAuthHeaders() })
   if (!response.ok) throw new Error('Unable to delete product')
 }
+
+export async function getPhotographedProducts(signal?: AbortSignal): Promise<Product[]> {
+  const response = await fetch(apiUrl('/api/products/photographed'), { signal })
+  if (!response.ok) throw new Error('Unable to load featured product photos')
+  return (await response.json() as ApiProduct[]).map(mapProduct)
+}

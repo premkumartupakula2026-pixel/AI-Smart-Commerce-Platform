@@ -12,6 +12,12 @@ The following sources identify the exact model (or model family where the listin
 | logitech-g502-hero | [G502 Hero.jpg](https://commons.wikimedia.org/wiki/File:G502_Hero.jpg), Spiileer, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | logitech-mx-master-3s | [Logitech MX Master 3S HS03.jpg](https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS03.jpg), Hayden Schiff, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | canon-eos-r50 | [Canon EOS R50 Black.jpg](https://commons.wikimedia.org/wiki/File:Canon_EOS_R50_Black.jpg), CNEcija12345, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| logitech-mx-keys | [Logitech MX Keys](https://commons.wikimedia.org/wiki/File:Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg), TaurusEmerald, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| apple-airpods-3rd-gen | [Apple AirPods 3rd Gen](https://commons.wikimedia.org/wiki/File:AirPods_3.jpg), Yovt, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| apple-macbook-air | [Apple MacBook Air (M1 2020 pictured)](https://commons.wikimedia.org/wiki/File:MacBook_Air_.jpg), 令和しゃちょー, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| ikea-bekant-desk | [IKEA BEKANT (sit/stand variant pictured)](https://commons.wikimedia.org/wiki/File:Ikea_Bekant_Sit_Stand_Desk_(19548014198).jpg), Mack Male, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| nike-pegasus | [Nike Pegasus (37 pictured)](https://commons.wikimedia.org/wiki/File:Nike_Running_Shoes.jpg), GautamSudhanshu, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| levis-501-original | [Levi’s 501](https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg), Köttbulleledaren, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Images are externally hosted and may be unavailable if the host changes the URL. The browser falls back to an explicitly labeled missing-image graphic. A model's image is not proof of verified price, material or commercial availability.
 

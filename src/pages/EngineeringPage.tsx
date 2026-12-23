@@ -169,13 +169,18 @@ export function EngineeringPage() {
       <section className="engineering-panel" id="catalog">
         <h2>Catalog integrity</h2>
         <p>Seed listings are demo data. Prices, inventory and specifications are illustrative, not live retailer information. Unverified images are omitted rather than showing another product. Existing administrator photos are retained.</p>
-        <p>Exact model image sources (unmodified except preview sizing):</p>
+        <p>Model and model-family photo sources (variants may differ; unmodified except preview sizing):</p>
         <ul>
           <li><a href="https://commons.wikimedia.org/wiki/File:AirPods_Pro_2.jpg">AirPods Pro</a> · Aconcagua · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:G502_Hero.jpg">Logitech G502 Hero</a> · Spiileer · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS03.jpg">Logitech MX Master 3S</a> · Hayden Schiff · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Canon_EOS_R50_Black.jpg">Canon EOS R50 (black)</a> · CNEcija12345 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        </ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg">Logitech MX Keys</a> · TaurusEmerald · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:AirPods_3.jpg">Apple AirPods 3rd Gen</a> · Yovt · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:MacBook_Air_.jpg">Apple MacBook Air (M1 2020 pictured)</a> · 令和しゃちょー · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ikea_Bekant_Sit_Stand_Desk_(19548014198).jpg">IKEA BEKANT (sit/stand variant pictured)</a> · Mack Male · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Nike_Running_Shoes.jpg">Nike Pegasus (37 pictured)</a> · GautamSudhanshu · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg">Levi’s 501</a> · Köttbulleledaren · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul>
         <Link to="/shop">Inspect the catalog →</Link>
       </section>
     </div>

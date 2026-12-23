@@ -1,4 +1,4 @@
-import { lazy, Suspense, StrictMode } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './shopsense.css'
@@ -11,7 +11,7 @@ import { ShopCatalogPage } from './pages/ShopCatalogPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import { CommerceProvider } from './context/CommerceContext.tsx'
 
-const EngineeringPage = lazy(() => import('./pages/EngineeringPage').then(module => ({ default: module.EngineeringPage })))
+import EngineeringRoute from './pages/EngineeringRoute'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,7 +19,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
       <Routes>
         <Route path="/" element={<App />} />
-        <Route path="/engineering" element={<Suspense fallback={<p>Loading engineering lab…</p>}><EngineeringPage /></Suspense>} />
+        <Route path="/engineering" element={<EngineeringRoute />} />
         <Route path="/shop" element={<ShopCatalogPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="/categories/:category" element={<ShopCatalogPage />} />

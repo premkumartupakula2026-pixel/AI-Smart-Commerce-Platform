@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   askAiAssistant,
+  getPhotographedProducts,
   getProducts,
   mapProduct,
   searchAi,
@@ -29,8 +30,9 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController()
-    void getProducts({ page: 0, size: 8, sort: 'rating', direction: 'desc' }, controller.signal)
-      .then(({ products: loadedProducts }) => {
+    void getPhotographedProducts(controller.signal)
+      .then(async (photographed) => photographed.length ? photographed.slice(0, 8) : (await getProducts({ page: 0, size: 8 }, controller.signal)).products)
+      .then((loadedProducts) => {
         setProducts(loadedProducts)
         setProductsError(false)
       })

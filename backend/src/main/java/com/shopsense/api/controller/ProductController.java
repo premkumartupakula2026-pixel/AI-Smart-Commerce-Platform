@@ -22,6 +22,7 @@ public class ProductController {
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Minimum price cannot exceed maximum price");
         int safeSize = Math.min(Math.max(size, 1), 50); String safeSort = switch (sort) { case "price", "rating", "reviewCount", "createdAt", "name" -> sort; default -> "createdAt"; }; Sort.Direction safeDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC; Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(safeDirection, safeSort)); return service.search(search, category, productType, brand, minPrice, maxPrice, minRating, inStock, outOfStock, pageable);
     }
+    @GetMapping("/photographed") public List<ProductResponse> photographed() { return service.photographed(); }
     @GetMapping("/brands") public List<String> brands(@RequestParam(required = false) String category, @RequestParam(name = "type", required = false) String productType) { return category == null ? service.brands() : service.brands(category, productType); }
     @GetMapping("/types") public List<ProductService.TypeResponse> types(@RequestParam String category) { return service.types(category); }
     @GetMapping("/{id}") public ProductResponse byId(@PathVariable UUID id) { return service.findById(id); }

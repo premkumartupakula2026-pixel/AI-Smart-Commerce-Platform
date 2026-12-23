@@ -1558,6 +1558,9 @@ public class DemoDataConfig {
                     product.setTags(category.getSlug() + "," + productType + ",demo-catalog");
                 } else {
                     product.setTags((product.getTags() == null ? "" : product.getTags() + ",") + "demo-catalog");
+                    // Seed colors and materials are unverified variant data.
+                    if (Objects.equals(product.getColor(), color)) product.setColor(null);
+                    if (Objects.equals(product.getMaterial(), material)) product.setMaterial(null);
                 }
                 double oldDemoRating = 3.8 + ((Math.abs(product.getSku().hashCode()) % 11) / 10.0);
                 int oldDemoReviews = 12 + Math.abs(product.getSku().hashCode() % 180);
@@ -1582,8 +1585,8 @@ public class DemoDataConfig {
         product.setDiscountPrice(discount == null ? null : BigDecimal.valueOf(discount));
         product.setSku(sku);
         product.setStock(stock);
-        product.setMaterial(generated ? null : material);
-        product.setColor(generated ? null : color);
+        product.setMaterial(null);
+        product.setColor(null);
         product.setTags((generated ? category.getSlug() + "," + productType : tags) + ",demo-catalog");
         // Never assign unrelated stock photographs to specific models.
         product.setImageUrl(SeedCatalogImages.verifiedImage(slug));

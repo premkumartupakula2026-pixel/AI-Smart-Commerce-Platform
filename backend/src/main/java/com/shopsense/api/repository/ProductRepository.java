@@ -11,6 +11,7 @@ import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
     Optional<Product> findBySlug(String slug);
+    List<Product> findTop12ByImageUrlIsNotNullOrderByNameAsc();
     Optional<Product> findBySku(String sku);
     Optional<Product> findFirstByNameIgnoreCase(String name);
     List<Product> findByCategory(Category category);
