@@ -49,6 +49,7 @@ public class ReviewService {
         return new ReviewResponse(review.getId(), product.getId(), user.getFirstName() + " " + user.getLastName(), review.getRating(), review.getReviewText(), review.getCreatedAt());
     }
 
+    @Transactional(readOnly = true)
     public ReviewSummaryResponse getForProduct(UUID productId) {
         Product product = products.findById(productId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         List<Review> all = reviews.findByProductOrderByCreatedAtDesc(product);

@@ -1,4 +1,4 @@
-import { catalogImageError } from '../services/productService'
+import { catalogImageError, productHref } from '../services/productService'
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -11,6 +11,8 @@ import {
   getProducts,
   getOrders,
   getProductReviews,
+  getProductDetails,
+  CatalogRequestError,
   apiUrl,
   mapProduct,
   type ApiProduct,
@@ -271,7 +273,7 @@ export function ShopPage() {
               {products.map((product) => (
                 <article className={`product-card ${product.tone}`} key={product.id || product.name}>
                   <div className="product-image">
-                    <Link to={`/products/${product.slug}`}>
+                    <Link to={productHref(product)}>
                       <img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" />
                     </Link>
                     <button
@@ -287,7 +289,7 @@ export function ShopPage() {
                   <div className="product-meta">
                     <div>
                       <p className="product-category">{product.category}</p>
-                      <Link className="product-name-button" to={`/products/${product.slug}`}>
+                      <Link className="product-name-button" to={productHref(product)}>
                         <h3>{product.name}</h3>
                       </Link>
                     </div>
@@ -401,7 +403,7 @@ export function ComparePage() {
               <span>Action</span>
               {products.map((product) => (
                 <div key={product.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Link className="compare-product-link" to={`/products/${product.slug}`}>View product ↗</Link>
+                  <Link className="compare-product-link" to={productHref(product)}>View product ↗</Link>
                   <button className="dark-button" type="button" onClick={() => void addToCart(product.id!)}>Add to bag</button>
                 </div>
               ))}
@@ -426,10 +428,17 @@ export function ComparePage() {
 }
 
 export function ProductDetailsPage() {
-  const { slug = '' } = useParams()
+  const { slug, productId } = useParams()
+  return <ProductDetailsContent key={productId ?? slug} identifier={{ id: productId, slug }} />
+}
+function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug?: string } }) {
+  const { id, slug } = identifier
+  const navigate = useNavigate()
   const { addToCart, toggleWishlist, isInWishlist } = useCommerce()
   const [product, setProduct] = useState<Product | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'missing' | 'temporary' | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [buying, setBuying] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [message, setMessage] = useState('')
   const [recommendations, setRecommendations] = useState<Product[]>([])
@@ -440,44 +449,39 @@ export function ProductDetailsPage() {
   const [show3D, setShow3D] = useState(false)
 
   useEffect(() => {
-    fetch(apiUrl(`/api/products/slug/${encodeURIComponent(slug)}`))
-      .then((response) => (response.ok ? response.json() as Promise<ApiProduct> : Promise.reject()))
-      .then(async (data) => {
-        const mapped = mapProduct(data, 0)
+    const controller = new AbortController()
+    const load = async () => {
+      try {
+        const mapped = await getProductDetails({ id, slug }, controller.signal)
+        if (controller.signal.aborted) return
         setProduct(mapped)
+        setError(null)
+        // The product is usable immediately; optional services cannot hide its details.
+        if (!mapped.id) return
+        void getAiRecommendations(mapped.category, mapped.name, mapped.id, 4)
+          .then(rec => { if (!controller.signal.aborted) setRecommendations(rec.products.map(mapProduct)) }).catch(() => undefined)
+        void getAiSimilar(mapped.id, 4)
+          .then(sim => { if (!controller.signal.aborted) setSimilar(sim.products.map(mapProduct)) }).catch(() => undefined)
+        void getProductReviews(mapped.id)
+          .then(summary => { if (!controller.signal.aborted) setReviews(summary) }).catch(() => undefined)
+      } catch (reason) {
+        if (!controller.signal.aborted) setError(reason instanceof CatalogRequestError && reason.status === 404 ? 'missing' : 'temporary')
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [id, slug, attempt])
 
-        try {
-          const rec = await getAiRecommendations(mapped.category, mapped.name, mapped.id, 4)
-          setRecommendations(rec.products.map(mapProduct))
-        } catch {
-          setRecommendations([])
-        }
-
-        try {
-          const sim = await getAiSimilar(mapped.id ?? '', 4)
-          setSimilar(sim.products.map(mapProduct))
-        } catch {
-          setSimilar([])
-        }
-
-        try {
-          const reviewSummary = await getProductReviews(mapped.id ?? '')
-          setReviews(reviewSummary)
-        } catch {
-          setReviews({ averageRating: 0, reviewCount: 0, reviews: [] })
-        }
-      })
-      .catch(() => setError(true))
-  }, [slug])
-
-  const addToBag = async () => {
-    if (!product?.id) return
+  const addToBag = async (checkout = false) => {
+    if (!product?.id || buying) return
+    setBuying(true)
     try {
       await addToCart(product.id, quantity)
       setMessage('Added to your bag.')
+      if (checkout) navigate('/checkout')
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : 'Unable to update your bag.')
-    }
+    } finally { setBuying(false) }
   }
 
   const handleToggleWishlist = async () => {
@@ -505,8 +509,9 @@ export function ProductDetailsPage() {
     }
   }
 
-  if (error) return <RoutePage title="Product unavailable" description="We could not find that product in the live catalog." action="Explore products" />
-  if (!product) return <RoutePage title="Loading product" description="We are bringing the details into focus." action="Return home" />
+  if (error === "missing") return <RoutePage title="Product not found" description="This item is no longer in the catalog." action="Explore products" />
+  if (error === "temporary") return <main className="route-page"><h1>Catalog temporarily unavailable</h1><p className="route-description">The backend may be starting or temporarily unreachable. Your product is not necessarily out of stock.</p><button className="dark-button" onClick={() => { setError(null); setAttempt(value => value + 1) }}>Retry</button> <Link to="/shop">Back to products</Link></main>
+  if (!product) return <RoutePage title="Loading product" description="Connecting to the catalog. A sleeping Render service may need a little time to start." action="Return home" />
 
   const discount = product.oldPrice ? Math.round((1 - Number(product.price.replace(/[^0-9]/g, '')) / Number(product.oldPrice.replace(/[^0-9]/g, ''))) * 100) : 0
   const wishlistSaved = isInWishlist(product.id!)
@@ -536,7 +541,7 @@ export function ProductDetailsPage() {
         <div className="detail-copy">
           <p className="eyebrow">{product.category} · {product.brand}</p>
           <h1>{product.name}</h1>
-          <p className="detail-short-description">{product.shortDescription}</p>{product.tags?.includes("demo-catalog") && <p className="route-description">Demo listing: prices, inventory and specifications are illustrative. <Link to="/engineering#catalog">Photo credits and catalog notes</Link>.</p>}
+          <p className="detail-short-description">{product.shortDescription}</p>{product.tags?.includes("illustrative-image") && <p className="route-description">Illustrative photo of this product type, not the fictional sample SKU.</p>}{product.tags?.includes("demo-catalog") && <p className="route-description">Demo listing: prices, inventory and specifications are illustrative. <Link to="/engineering#catalog">Photo credits and catalog notes</Link>.</p>}
           <p className="rating">★ {product.rating} · {reviews?.reviewCount ?? product.reviewCount ?? 0} reviews</p>
 
           <div className="detail-price">
@@ -560,11 +565,12 @@ export function ProductDetailsPage() {
             {supported3DType(product.category, product.productType || '', product.name) && (
               <Link className="secondary-button route-action" to="/engineering">Try AR placement demo</Link>
             )}
-            <button className="dark-button route-action" disabled={!product.inStock} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
+            <button className="dark-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
+            <button className="secondary-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag(true)}>Add to bag &amp; checkout</button>
             <button className="dark-button route-action" onClick={() => void handleToggleWishlist()}>{wishlistSaved ? 'Saved to wishlist' : 'Save to wishlist'} <span>♡</span></button>
           </div>
 
-          {message && <p className="route-description detail-message" role="status">{message}</p>}
+          {message && <p className="route-description detail-message" role="status">{message} {message.includes("sign in") && <Link to="/login" state={{ from: productHref(product) }}>Sign in to continue</Link>}</p>}
           
 
           <div className="spec-grid">
@@ -584,10 +590,10 @@ export function ProductDetailsPage() {
           <div className="product-grid">
             {recommendations.map((item) => (
               <article className="product-card" key={item.id}>
-                <div className="product-image"><Link to={`/products/${item.slug}`}><img src={item.image} alt={item.name} /></Link><button type="button" className="heart-button" aria-label="Save to wishlist" onClick={() => void toggleWishlist(item.id!)}>♡</button></div>
+                <div className="product-image"><Link to={productHref(item)}><img onError={catalogImageError} src={item.image} alt={item.name} /></Link><button type="button" className="heart-button" aria-label="Save to wishlist" onClick={() => void toggleWishlist(item.id!)}>♡</button></div>
                 <div className="product-meta">
                   <p className="product-category">{item.category}</p>
-                  <Link className="product-name-button" to={`/products/${item.slug}`}><h3>{item.name}</h3></Link>
+                  <Link className="product-name-button" to={productHref(item)}><h3>{item.name}</h3></Link>
                 </div>
                 <div className="product-price">
                   <strong>{item.price}</strong>
@@ -605,10 +611,10 @@ export function ProductDetailsPage() {
           <div className="product-grid">
             {similar.map((item) => (
               <article className="product-card" key={item.id}>
-                <div className="product-image"><Link to={`/products/${item.slug}`}><img src={item.image} alt={item.name} /></Link><button type="button" className="heart-button" aria-label="Save to wishlist" onClick={() => void toggleWishlist(item.id!)}>♡</button></div>
+                <div className="product-image"><Link to={productHref(item)}><img onError={catalogImageError} src={item.image} alt={item.name} /></Link><button type="button" className="heart-button" aria-label="Save to wishlist" onClick={() => void toggleWishlist(item.id!)}>♡</button></div>
                 <div className="product-meta">
                   <p className="product-category">{item.category}</p>
-                  <Link className="product-name-button" to={`/products/${item.slug}`}><h3>{item.name}</h3></Link>
+                  <Link className="product-name-button" to={productHref(item)}><h3>{item.name}</h3></Link>
                 </div>
                 <div className="product-price">
                   <strong>{item.price}</strong>
@@ -774,14 +780,14 @@ export function WishlistPage() {
           {wishlist.items.map((item) => (
             <article className="product-card" key={item.productId}>
               <div className="product-image">
-                <Link to={`/products/${item.productSlug}`}>
+                <Link to={productHref({ id: item.productId, slug: item.productSlug })}>
                   <img onError={catalogImageError} src={item.imageUrl || '/product-image-fallback.svg'} alt={item.productName} />
                 </Link>
                 <button type="button" className="heart-button liked" aria-label="Remove from wishlist" onClick={() => void toggleWishlist(item.productId)}>♥</button>
               </div>
               <div className="product-meta">
                 <p className="product-category">{item.brand}</p>
-                <Link className="product-name-button" to={`/products/${item.productSlug}`}><h3>{item.productName}</h3></Link>
+                <Link className="product-name-button" to={productHref({ id: item.productId, slug: item.productSlug })}><h3>{item.productName}</h3></Link>
               </div>
               <div className="product-price"><strong>{item.price}</strong><button type="button" className="dark-button add-to-bag" onClick={() => void addToCart(item.productId)}>+ Bag</button></div>
             </article>

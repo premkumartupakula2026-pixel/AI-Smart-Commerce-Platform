@@ -1,3 +1,4 @@
+import { productHref } from '../services/productService'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiUrl, getProducts } from '../services/productService'
@@ -150,7 +151,7 @@ export function EngineeringPage() {
           <button className="dark-button" disabled={busy} type="submit">{busy ? 'Running…' : 'Run workflow'}</button>
         </form>
         <p role="status">{graphStatus}</p>
-        {graph && <><p>{graph.mode}</p><ol>{graph.trace.map(step => <li key={step}>{step}</li>)}</ol>{graph.products.length === 0 ? <p>No in-stock products matched.</p> : <ul>{graph.products.map(product => <li key={product.id}><Link to={'/products/' + product.slug}>{product.name}</Link> · ₹{product.price.toLocaleString('en-IN')}</li>)}</ul>}</>}
+        {graph && <><p>{graph.mode}</p><ol>{graph.trace.map(step => <li key={step}>{step}</li>)}</ol>{graph.products.length === 0 ? <p>No in-stock products matched.</p> : <ul>{graph.products.map(product => <li key={product.id}><Link to={productHref(product)}>{product.name}</Link> · ₹{product.price.toLocaleString('en-IN')}</li>)}</ul>}</>}
         <Link to="/assistant">Open the Gemini shopping assistant →</Link>
       </section>
       <section className="engineering-panel">
@@ -180,7 +181,14 @@ export function EngineeringPage() {
           <li><a href="https://commons.wikimedia.org/wiki/File:MacBook_Air_.jpg">Apple MacBook Air (M1 2020 pictured)</a> · 令和しゃちょー · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Ikea_Bekant_Sit_Stand_Desk_(19548014198).jpg">IKEA BEKANT (sit/stand variant pictured)</a> · Mack Male · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Nike_Running_Shoes.jpg">Nike Pegasus (37 pictured)</a> · GautamSudhanshu · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg">Levi’s 501</a> · Köttbulleledaren · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg">Levi’s 501</a> · Köttbulleledaren · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:DeLonghi_Kaffeevollautomat.jpg">De’Longhi automatic coffee maker</a> · De’Longhi Deutschland GmbH · <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg">Bose QuietComfort 35 II (family example)</a> · Carsonjp21 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:GooglePixel3aAndroid12.jpg">Google Pixel 3a (family example)</a> · ShadowRobotnikULF · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds.jpg">Samsung Galaxy Buds 2019</a> · Kskhh · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Apple_Watch_Series_7_Black_45mm.jpg">Apple Watch Series 7 (family example)</a> · Luther King School Photos · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Adidas_Ultra_Boost_2015_model_.jpg">Adidas Ultraboost 2015 (family example)</a> · Wet Af · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Aeron_Chair_by_Herman_Miller_(9446986497).jpg">Herman Miller Aeron chair (family example)</a> · Cubicle Sherpa · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Asus_vivobook.jpg">ASUS VivoBook (family example)</a> · JIYAJOJU · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul>
         <Link to="/shop">Inspect the catalog →</Link>
       </section>
     </div>

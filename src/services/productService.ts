@@ -53,6 +53,53 @@ export const apiUrl = (path: string) => `${API_BASE_URL}${path}`
 const formatPrice = (value: number) => `₹${value.toLocaleString('en-IN')}`
 let demoSessionPromise: Promise<string | null> | null = null
 
+export function productHref(product: { id?: string; slug?: string }): string {
+  return product.id ? `/products/id/${encodeURIComponent(product.id)}` :
+    product.slug ? `/products/${encodeURIComponent(product.slug)}` : '/shop'
+}
+
+export class CatalogRequestError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) { super(message); this.name = 'CatalogRequestError'; this.status = status }
+}
+
+// Render can temporarily return an HTML wake-up page or a gateway response.
+// Retry public reads only; never blindly retry cart/order mutations.
+async function readCatalog<T>(path: string, signal?: AbortSignal, retry = true): Promise<T> {
+  const delays = retry ? [0, 2500, 7000, 16000] : [0]
+  let lastError: unknown
+  for (const delay of delays) {
+    signal?.throwIfAborted()
+    if (delay) await new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => { signal?.removeEventListener('abort', cancel); resolve() }, delay)
+      function cancel() { window.clearTimeout(timer); reject(signal?.reason ?? new DOMException('Aborted', 'AbortError')) }
+      signal?.addEventListener('abort', cancel, { once: true })
+      if (signal?.aborted) cancel()
+    })
+    try {
+      const response = await fetch(apiUrl(path), { signal, headers: { Accept: 'application/json' } })
+      if (!response.ok) throw new CatalogRequestError(response.status === 404 ? 'Product not found' : 'Catalog request failed', response.status)
+      if (!response.headers.get('content-type')?.includes('json'))
+        throw new CatalogRequestError('Catalog service is starting or returned an unexpected response', 503)
+      return await response.json() as T
+    } catch (error) {
+      if (signal?.aborted) throw error
+      if (error instanceof CatalogRequestError && error.status < 500 && error.status !== 429) throw error
+      lastError = error
+    }
+  }
+  throw lastError ?? new CatalogRequestError('Catalog temporarily unavailable', 503)
+}
+
+export async function getProductDetails(identifier: { id?: string; slug?: string }, signal?: AbortSignal): Promise<Product> {
+  if (!identifier.id && !identifier.slug) throw new CatalogRequestError('Product not found', 404)
+  const path = identifier.id ? `/api/products/${encodeURIComponent(identifier.id)}` :
+    `/api/products/slug/${encodeURIComponent(identifier.slug!)}`
+  const data = await readCatalog<ApiProduct>(path, signal)
+  if (!data?.id || !data?.name) throw new CatalogRequestError('Catalog returned invalid product data', 503)
+  return mapProduct(data)
+}
+
 export const productImageFallback = '/product-image-fallback.svg'
 export function catalogImageError(event: { currentTarget: HTMLImageElement }) {
   if (!event.currentTarget.src.endsWith(productImageFallback)) event.currentTarget.src = productImageFallback
@@ -157,9 +204,7 @@ export async function ensureDemoSession(): Promise<string | null> {
 export async function getProducts(filters: Partial<ProductFilters> = {}, signal?: AbortSignal): Promise<{ products: Product[]; totalElements: number; totalPages: number; page: number }> {
   const params = new URLSearchParams({ page: String(filters.page ?? 0), size: String(filters.size ?? 12), sort: filters.sort || 'createdAt', direction: filters.direction || 'desc' })
   Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== '' && !['page', 'size', 'sort', 'direction'].includes(key)) params.set(key, String(value)) })
-  const response = await fetch(apiUrl(`/api/products?${params.toString()}`), { signal })
-  if (!response.ok) throw new Error('Unable to load products')
-  const page = await response.json() as ProductPage
+  const page = await readCatalog<ProductPage>(`/api/products?${params.toString()}`, signal)
   return { products: page.content.map(mapProduct), totalElements: page.totalElements, totalPages: page.totalPages, page: page.number }
 }
 
@@ -201,7 +246,7 @@ export async function addCartItem(productId: string, quantity = 1): Promise<Cart
     await ensureDemoSession()
     response = await request()
   }
-  if (!response.ok) throw new Error(response.status === 401 ? 'Please sign in before adding items to your bag.' : 'Unable to update your bag')
+  if (!response.ok) throw new Error((response.status === 401 || response.status === 403) ? 'Please sign in before adding items to your bag.' : response.status === 409 ? 'Requested quantity exceeds current stock in your bag.' : response.status === 404 ? 'This product is no longer in the catalog.' : 'Unable to update your bag. Please retry.')
   return response.json() as Promise<Cart>
 }
 
@@ -394,7 +439,5 @@ export async function deleteAdminProduct(productId: string): Promise<void> {
 }
 
 export async function getPhotographedProducts(signal?: AbortSignal): Promise<Product[]> {
-  const response = await fetch(apiUrl('/api/products/photographed'), { signal })
-  if (!response.ok) throw new Error('Unable to load featured product photos')
-  return (await response.json() as ApiProduct[]).map(mapProduct)
+  return (await readCatalog<ApiProduct[]>('/api/products/photographed', signal, false)).map(mapProduct)
 }

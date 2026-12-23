@@ -1,4 +1,4 @@
-import { catalogImageError } from '../services/productService'
+import { catalogImageError, productHref } from '../services/productService'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getBrands, getProductTypes, getTypeBrands, getProducts, type Product, type ProductFilters, type ProductTypeSummary } from '../services/productService'
@@ -183,9 +183,9 @@ export function ShopCatalogPage() {
             {products.map((product) => {
               const selected = Boolean(product.id && compare.includes(product.id))
               return <article className="product-card" key={product.id}>
-                <Link className="product-card-link" to={`/products/${product.slug}`} aria-label={`View ${product.name}`}>
+                <Link className="product-card-link" to={productHref(product)} aria-label={`View ${product.name}`}>
                   <div className="product-image"><img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" />{product.stock === 0 && <span className="stock-label">Out of stock</span>}</div>
-                  <div className="product-meta"><div><p className="product-category">{product.brand}</p><h3>{product.name}</h3></div><span className="rating">★ {product.rating} · {product.reviewCount} reviews</span></div>
+                  <div className="product-meta"><div><p className="product-category">{product.brand}</p><h3>{product.name}</h3>{product.tags?.includes("illustrative-image") && <small>Type example photo</small>}</div><span className="rating">★ {product.rating} · {product.reviewCount} reviews</span></div>
                   <div className="product-price"><strong>{product.price}</strong>{product.oldPrice && <del>{product.oldPrice}</del>}</div>
                 </Link>
                 <button type="button" className="compare-toggle" aria-pressed={selected} title={selected ? 'Double-click to remove from comparison' : 'Add to comparison'} onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); if (product.id) addToCompare(product.id) }} onClick={(event) => { event.stopPropagation(); if (product.id) addToCompare(product.id) }} onDoubleClick={(event) => { event.stopPropagation(); if (product.id && selected) removeFromCompare(product.id) }}>{selected ? 'Selected' : 'Compare'}</button>

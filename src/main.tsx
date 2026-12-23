@@ -21,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<App />} />
         <Route path="/engineering" element={<EngineeringRoute />} />
         <Route path="/shop" element={<ShopCatalogPage />} />
+        <Route path="/products/id/:productId" element={<ProductDetailsPage />} />
         <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="/categories/:category" element={<ShopCatalogPage />} />
         <Route path="/search" element={<ShopCatalogPage />} />
