@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -130,21 +132,23 @@ public class DemoDataConfig {
                     "fashion"
             );
 
-            seedCoreProducts(products, saved);
+            CatalogSeedWriter writer = new CatalogSeedWriter(products);
+            seedCoreProducts(writer, saved);
 
-            seedElectronics(products, saved.get("electronics"));
-            seedHomeKitchen(products, saved.get("home-kitchen"));
-            seedGroceries(products, saved.get("groceries"));
-            seedFashion(products, saved.get("fashion"));
-            seedBeauty(products, saved.get("beauty"));
-            seedSports(products, saved.get("sports-fitness"));
-            seedTravel(products, saved.get("travel"));
-            seedFurniture(products, saved.get("furniture-decor"));
-            seedGaming(products, saved.get("gaming"));
-            seedBooks(products, saved.get("books-stationery"));
-            seedAutomotive(products, saved.get("automotive"));
-            seedPets(products, saved.get("pet-supplies"));
-            seedCompleteTypeCoverage(products, saved);
+            seedElectronics(writer, saved.get("electronics"));
+            seedHomeKitchen(writer, saved.get("home-kitchen"));
+            seedGroceries(writer, saved.get("groceries"));
+            seedFashion(writer, saved.get("fashion"));
+            seedBeauty(writer, saved.get("beauty"));
+            seedSports(writer, saved.get("sports-fitness"));
+            seedTravel(writer, saved.get("travel"));
+            seedFurniture(writer, saved.get("furniture-decor"));
+            seedGaming(writer, saved.get("gaming"));
+            seedBooks(writer, saved.get("books-stationery"));
+            seedAutomotive(writer, saved.get("automotive"));
+            seedPets(writer, saved.get("pet-supplies"));
+            seedCompleteTypeCoverage(writer, saved);
+            writer.flush();
         };
     }
 
@@ -204,7 +208,7 @@ public class DemoDataConfig {
     // -------------------------------------------------------------------------
 
     private void seedCoreProducts(
-            ProductRepository products,
+            CatalogSeedWriter products,
             Map<String, Category> categories
     ) {
 
@@ -593,7 +597,7 @@ public class DemoDataConfig {
     // CATEGORY SEEDS
     // -------------------------------------------------------------------------
 
-    private void seedElectronics(ProductRepository products, Category category) {
+    private void seedElectronics(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -838,7 +842,7 @@ public class DemoDataConfig {
     // OTHER CATEGORIES
     // -------------------------------------------------------------------------
 
-    private void seedHomeKitchen(ProductRepository products, Category category) {
+    private void seedHomeKitchen(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -892,7 +896,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedGroceries(ProductRepository products, Category category) {
+    private void seedGroceries(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -946,7 +950,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedFashion(ProductRepository products, Category category) {
+    private void seedFashion(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1000,7 +1004,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedBeauty(ProductRepository products, Category category) {
+    private void seedBeauty(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1054,7 +1058,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedSports(ProductRepository products, Category category) {
+    private void seedSports(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1108,7 +1112,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedTravel(ProductRepository products, Category category) {
+    private void seedTravel(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1162,7 +1166,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedFurniture(ProductRepository products, Category category) {
+    private void seedFurniture(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1216,7 +1220,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedGaming(ProductRepository products, Category category) {
+    private void seedGaming(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1270,7 +1274,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedBooks(ProductRepository products, Category category) {
+    private void seedBooks(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1324,7 +1328,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedAutomotive(ProductRepository products, Category category) {
+    private void seedAutomotive(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1378,7 +1382,7 @@ public class DemoDataConfig {
         );
     }
 
-    private void seedPets(ProductRepository products, Category category) {
+    private void seedPets(CatalogSeedWriter products, Category category) {
 
         product(
                 products, category,
@@ -1436,7 +1440,7 @@ public class DemoDataConfig {
         // COMPLETE TYPE COVERAGE
         // -------------------------------------------------------------------------
 
-        private void seedCompleteTypeCoverage(ProductRepository products, Map<String, Category> categories) {
+        private void seedCompleteTypeCoverage(CatalogSeedWriter products, Map<String, Category> categories) {
                 Map<String, String[]> types = Map.ofEntries(
                                 Map.entry("electronics", new String[]{"Headphones", "Earbuds", "Smartphones", "Laptops", "Keyboards", "Mice", "Speakers", "Cameras", "Monitors", "Smartwatches"}),
                                 Map.entry("home-kitchen", new String[]{"Cookware", "Coffee Makers", "Mixers & Blenders", "Air Fryers", "Kitchen Tools", "Dinnerware", "Storage & Organization", "Lighting", "Home Appliances", "Water Bottles"}),
@@ -1521,7 +1525,7 @@ public class DemoDataConfig {
         // -------------------------------------------------------------------------
 
     private void product(
-            ProductRepository repository,
+            CatalogSeedWriter repository,
             Category category,
             String name,
             String slug,
@@ -1539,44 +1543,67 @@ public class DemoDataConfig {
             String image
     ) {
         boolean generated = sku.startsWith("CAT-V2-");
-        // Generated SKU numbers previously depended on unordered Map iteration.
-        // Match the existing slug instead, keeping existing product IDs and stock.
-        var existing = generated ? repository.findBySlug(slug) : repository.findBySku(sku);
-        if (existing.isPresent()) {
-            Product product = existing.get();
-            // Only repair an untouched seed record, never a renamed/admin-created record.
-            if (!Objects.equals(product.getName(), name) || !Objects.equals(product.getSlug(), slug)) return;
-            if (Objects.equals(product.getImageUrl(), image)) {
-                product.setImageUrl(SeedCatalogImages.verifiedImage(slug));
-                if (generated) {
-                    product.setName("Demo " + productType + " – Sample " + (Integer.parseInt(slug.substring(slug.lastIndexOf('-') + 1)) + 1));
+        String demoName = generated ? "Demo " + productType + " – Sample " +
+            (Integer.parseInt(slug.substring(slug.lastIndexOf('-') + 1)) + 1) : name;
+        String desiredImage = generated ? SeedCatalogImages.exampleForType(productType) : SeedCatalogImages.verifiedImage(slug);
+
+        List<Product> existing = generated ? repository.bySlug(slug) : repository.bySku(sku);
+        if (!existing.isEmpty()) {
+            // Older seed runs could create multiple rows with the same slug. Repair each
+            // known seed row independently; never delete IDs referenced by carts/orders.
+            for (Product product : existing) {
+                if (!Objects.equals(product.getSlug(), slug)
+                        || (!Objects.equals(product.getName(), name) && !Objects.equals(product.getName(), demoName))
+                        || !Objects.equals(product.getProductType(), productType)
+                        || (generated && !product.getSku().startsWith("CAT-"))) continue;
+                String oldImage = product.getImageUrl();
+                boolean knownSeedImage = Objects.equals(oldImage, image)
+                    || SeedCatalogImages.isLegacySeedPhoto(oldImage);
+                boolean missingImage = oldImage == null || oldImage.isBlank();
+                boolean previouslyMigrated = hasTag(product.getTags(), "demo-catalog");
+                if (!knownSeedImage && !(missingImage && (previouslyMigrated || generated))) continue;
+                boolean changed = false;
+                if (!Objects.equals(oldImage, desiredImage)) {
+                    product.setImageUrl(desiredImage);
+                    changed = true;
+                }
+                if (generated && !Objects.equals(product.getName(), demoName)) {
+                    product.setName(demoName);
                     product.setBrand("ShopSense Demo");
                     product.setDescription("Fictional sample listing for testing catalog filters and shopping workflows. Not an actual branded SKU.");
                     product.setShortDescription("Demo listing; specifications and price are illustrative.");
                     product.setMaterial(null);
                     product.setColor(null);
                     product.setTags(category.getSlug() + "," + productType + ",demo-catalog");
-                } else {
-                    product.setTags((product.getTags() == null ? "" : product.getTags() + ",") + "demo-catalog");
-                    // Seed colors and materials are unverified variant data.
+                    changed = true;
+                } else if (!previouslyMigrated) {
+                    product.setTags(addTag(product.getTags(), "demo-catalog"));
                     if (Objects.equals(product.getColor(), color)) product.setColor(null);
                     if (Objects.equals(product.getMaterial(), material)) product.setMaterial(null);
+                    changed = true;
                 }
-                double oldDemoRating = 3.8 + ((Math.abs(product.getSku().hashCode()) % 11) / 10.0);
-                int oldDemoReviews = 12 + Math.abs(product.getSku().hashCode() % 180);
-                if (product.getRating().compareTo(BigDecimal.valueOf(Math.min(4.8, oldDemoRating)).setScale(2, java.math.RoundingMode.HALF_UP)) == 0
-                        && product.getReviewCount() == oldDemoReviews) {
-                    product.setRating(BigDecimal.ZERO);
-                    product.setReviewCount(0);
+                if (generated && desiredImage != null && !hasTag(product.getTags(), "illustrative-image")) {
+                    product.setTags(addTag(product.getTags(), "illustrative-image"));
+                    changed = true;
                 }
-                repository.save(product);
+                if (knownSeedImage) {
+                    double oldDemoRating = 3.8 + ((Math.abs(product.getSku().hashCode()) % 11) / 10.0);
+                    int oldDemoReviews = 12 + Math.abs(product.getSku().hashCode() % 180);
+                    if (product.getRating().compareTo(BigDecimal.valueOf(Math.min(4.8, oldDemoRating)).setScale(2, java.math.RoundingMode.HALF_UP)) == 0
+                            && product.getReviewCount() == oldDemoReviews) {
+                        product.setRating(BigDecimal.ZERO);
+                        product.setReviewCount(0);
+                        changed = true;
+                    }
+                }
+                if (changed) repository.stage(product);
             }
             return;
         }
         Product product = new Product();
         product.setCategory(category);
         product.setProductType(productType);
-        product.setName(generated ? "Demo " + productType + " – Sample " + (Integer.parseInt(slug.substring(slug.lastIndexOf('-') + 1)) + 1) : name);
+        product.setName(demoName);
         product.setSlug(slug);
         product.setBrand(generated ? "ShopSense Demo" : brand);
         product.setDescription(generated ? "Fictional sample listing for testing catalog filters and shopping workflows. Not an actual branded SKU." : description);
@@ -1587,11 +1614,51 @@ public class DemoDataConfig {
         product.setStock(stock);
         product.setMaterial(null);
         product.setColor(null);
-        product.setTags((generated ? category.getSlug() + "," + productType : tags) + ",demo-catalog");
-        // Never assign unrelated stock photographs to specific models.
-        product.setImageUrl(SeedCatalogImages.verifiedImage(slug));
+        product.setTags((generated ? category.getSlug() + "," + productType : tags) + ",demo-catalog"
+            + (generated && desiredImage != null ? ",illustrative-image" : ""));
+        product.setImageUrl(desiredImage);
         product.setRating(BigDecimal.ZERO);
         product.setReviewCount(0);
-        repository.save(product);
+        repository.stage(product);
+    }
+
+    private static boolean hasTag(String tags, String tag) {
+        return tags != null && java.util.Arrays.stream(tags.split(",")).map(String::trim).anyMatch(tag::equals);
+    }
+
+    private static String addTag(String tags, String tag) {
+        return hasTag(tags, tag) ? tags : (tags == null || tags.isBlank() ? tag : tags + "," + tag);
+    }
+
+    /** Index the catalog once, then save only new or modified rows. */
+    private static final class CatalogSeedWriter {
+        private final ProductRepository repository;
+        private final Map<String, List<Product>> slugs = new HashMap<>();
+        private final Map<String, Product> skus = new HashMap<>();
+        private final Map<String, Product> pending = new LinkedHashMap<>();
+
+        CatalogSeedWriter(ProductRepository repository) {
+            this.repository = repository;
+            repository.findAll().forEach(this::index);
+        }
+
+        private void index(Product product) {
+            if (!skus.containsKey(product.getSku())) {
+                skus.put(product.getSku(), product);
+                slugs.computeIfAbsent(product.getSlug(), ignored -> new ArrayList<>()).add(product);
+            }
+        }
+        List<Product> bySlug(String slug) { return slugs.getOrDefault(slug, List.of()); }
+        List<Product> bySku(String sku) {
+            Product product = skus.get(sku);
+            return product == null ? List.of() : List.of(product);
+        }
+        void stage(Product product) {
+            index(product);
+            pending.put(product.getSku(), product);
+        }
+        void flush() {
+            if (!pending.isEmpty()) repository.saveAll(pending.values());
+        }
     }
 }

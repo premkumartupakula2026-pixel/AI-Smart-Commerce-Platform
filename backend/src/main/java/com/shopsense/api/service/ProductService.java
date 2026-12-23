@@ -65,7 +65,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse findById(UUID id) { return toResponse(products.findById(id).orElseThrow(() -> notFound("Product not found"))); }
     @Transactional(readOnly = true)
-    public ProductResponse findBySlug(String slug) { return toResponse(products.findBySlug(slug).orElseThrow(() -> notFound("Product not found"))); }
+    public ProductResponse findBySlug(String slug) { return toResponse(products.findFirstBySlugOrderByIdAsc(slug).orElseThrow(() -> notFound("Product not found"))); }
     @Transactional(readOnly = true)
     public ProductResponse findExactByName(String name) {
         if (name == null || name.isBlank()) return null;
@@ -76,7 +76,7 @@ public class ProductService {
             .orElse(null);
     }
     @Transactional(readOnly = true)
-    public List<ProductResponse> photographed() { return products.findTop12ByImageUrlIsNotNullOrderByNameAsc().stream().map(this::toResponse).toList(); }
+    public List<ProductResponse> photographed() { return products.findPhotographed(PageRequest.of(0, 12)).stream().map(this::toResponse).toList(); }
     public List<String> brands() { return products.findDistinctBrands(); }
     @Transactional(readOnly = true)
     public List<String> brands(String category, String productType) {

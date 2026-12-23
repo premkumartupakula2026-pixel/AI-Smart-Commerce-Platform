@@ -1,4 +1,4 @@
-import { catalogImageError } from './services/productService'
+import { catalogImageError, productHref } from './services/productService'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -26,23 +26,34 @@ function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [productsLoading, setProductsLoading] = useState(true)
   const [productsError, setProductsError] = useState(false)
+  const [catalogAttempt, setCatalogAttempt] = useState(0)
   const aiRequestId = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
-    void getPhotographedProducts(controller.signal)
-      .then(async (photographed) => photographed.length ? photographed.slice(0, 8) : (await getProducts({ page: 0, size: 8 }, controller.signal)).products)
+    const loadFeatured = async () => {
+      // Rolling deployments may still run a backend without the featured endpoint.
+      try {
+        const photographed = await getPhotographedProducts(controller.signal)
+        if (photographed.length) return photographed.slice(0, 8)
+      } catch (error) {
+        if (controller.signal.aborted) throw error
+      }
+      return (await getProducts({ page: 0, size: 8 }, controller.signal)).products
+    }
+    void loadFeatured()
       .then((loadedProducts) => {
+        if (controller.signal.aborted) return
         setProducts(loadedProducts)
         setProductsError(false)
       })
       .catch((reason: unknown) => {
-        if (reason instanceof DOMException && reason.name === 'AbortError') return
+        if (controller.signal.aborted || (reason instanceof DOMException && reason.name === 'AbortError')) return
         setProductsError(true)
       })
-      .finally(() => setProductsLoading(false))
+      .finally(() => { if (!controller.signal.aborted) setProductsLoading(false) })
     return () => controller.abort()
-  }, [])
+  }, [catalogAttempt])
 
   const addProductToCart = async (product: Product) => {
     if (!product.id) return
@@ -172,7 +183,7 @@ function App() {
 
         <section className="content-section" id="discover">
           <div className="section-heading"><div><p className="eyebrow">A little more personal</p><h2>Picked for your <em>now.</em></h2></div><Link className="view-all-products-button" to="/shop">View all products <span>↗</span></Link></div>
-          {productsLoading ? <div className="product-grid" aria-label="Loading products">{[1, 2, 3, 4].map((item) => <div className="product-card product-skeleton" key={item}><div className="product-image" /><div className="skeleton-line" /><div className="skeleton-line short" /></div>)}</div> : productsError ? <div className="catalog-state"><strong>Catalog unavailable</strong><p>We could not reach the live catalog.</p><button className="dark-button" onClick={() => window.location.reload()}>Retry <span>↗</span></button></div> : <><div className="product-status">{products.length} real products selected for you</div><div className="product-grid">{products.map((product) => { const saved = product.id ? isInWishlist(product.id) : false; return <article className={`product-card ${product.tone}`} key={product.id || product.name}><div className="product-image"><Link to={`/products/${product.slug}`}><img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" /></Link><button type="button" className={`heart-button ${saved ? 'liked' : ''}`} aria-label={`${saved ? 'Remove' : 'Save'} ${product.name} ${saved ? 'from' : 'to'} wishlist`} onClick={() => void handleToggleWishlist(product)}>{saved ? '♥' : '♡'}</button>{product.oldPrice && <span className="sale-label">Sale</span>}</div><div className="product-meta"><div><p className="product-category">{product.category}</p><Link className="product-name-button" to={`/products/${product.slug}`}><h3>{product.name}</h3></Link></div><span className="rating">★ {product.rating}</span></div><div className="product-price"><strong>{product.price}</strong>{product.oldPrice && <del>{product.oldPrice}</del>}<button type="button" className="dark-button add-to-bag" onClick={() => void addProductToCart(product)}>Add to bag</button></div></article>})}</div></>}
+          {productsLoading ? <div className="product-grid" aria-label="Loading products">{[1, 2, 3, 4].map((item) => <div className="product-card product-skeleton" key={item}><div className="product-image" /><div className="skeleton-line" /><div className="skeleton-line short" /></div>)}</div> : productsError ? <div className="catalog-state"><strong>Catalog temporarily unavailable</strong><p>The catalog service may be starting. Retry in a moment.</p><button className="dark-button" onClick={() => { setProductsLoading(true); setProductsError(false); setCatalogAttempt(value => value + 1) }}>Retry <span>↗</span></button></div> : <><div className="product-status">{products.length} real products selected for you</div><div className="product-grid">{products.map((product) => { const saved = product.id ? isInWishlist(product.id) : false; return <article className={`product-card ${product.tone}`} key={product.id || product.name}><div className="product-image"><Link to={productHref(product)}><img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" /></Link><button type="button" className={`heart-button ${saved ? 'liked' : ''}`} aria-label={`${saved ? 'Remove' : 'Save'} ${product.name} ${saved ? 'from' : 'to'} wishlist`} onClick={() => void handleToggleWishlist(product)}>{saved ? '♥' : '♡'}</button>{product.oldPrice && <span className="sale-label">Sale</span>}</div><div className="product-meta"><div><p className="product-category">{product.category}</p><Link className="product-name-button" to={productHref(product)}><h3>{product.name}</h3>{product.tags?.includes("illustrative-image") && <small>Type example photo</small>}</Link></div><span className="rating">★ {product.rating}</span></div><div className="product-price"><strong>{product.price}</strong>{product.oldPrice && <del>{product.oldPrice}</del>}<button type="button" className="dark-button add-to-bag" onClick={() => void addProductToCart(product)}>Add to bag</button></div></article>})}</div></>}
         </section>
 
         <section className="split-section" id="how-it-works"><div className="split-visual"><div className="mini-window"><div className="mini-header"><span className="mini-avatar">✦</span><span>ShopSense AI</span><span className="online-dot" /></div><div className="chat-bubble">Looking for something<br />for slow Sunday mornings.</div><div className="chat-bubble ai-bubble">I found real products<br />that fit your request.</div><div className="mini-products"><span>◌</span><span>▰</span><span>◒</span></div></div></div><div className="split-copy"><p className="eyebrow">A better way to browse</p><h2>Your taste,<br /><em>translated.</em></h2><p>Ask naturally, compare confidently, and move from a useful shortlist to a real product page and bag.</p><ol className="steps"><li><b>01</b><span><strong>Say what you mean</strong><small>Natural language that feels natural.</small></span></li><li><b>02</b><span><strong>We make sense of it</strong><small>Your intent becomes catalog criteria.</small></span></li><li><b>03</b><span><strong>You make the call</strong><small>Real products, prices, and stock.</small></span></li></ol><button className="dark-button" onClick={() => document.getElementById('ai-search')?.focus()}>Ask ShopSense AI <span>↗</span></button></div></section>
