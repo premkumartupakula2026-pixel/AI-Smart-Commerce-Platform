@@ -47,12 +47,16 @@ export type ApiProduct = {
 export type ProductFilters = { search?: string; category?: string; type?: string; brand?: string; minPrice?: string; maxPrice?: string; minRating?: string; inStock?: boolean; outOfStock?: boolean; page: number; size: number; sort: string; direction: string }
 export type ProductPage = { content: ApiProduct[]; totalElements: number; totalPages: number; number: number; size: number }
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '' : 'http://localhost:8080')).replace(/\/$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:8080')).replace(/\/$/, '')
 export const apiUrl = (path: string) => `${API_BASE_URL}${path}`
 
 const formatPrice = (value: number) => `₹${value.toLocaleString('en-IN')}`
 let demoSessionPromise: Promise<string | null> | null = null
 
+export const productImageFallback = '/product-image-fallback.svg'
+export function catalogImageError(event: { currentTarget: HTMLImageElement }) {
+  if (!event.currentTarget.src.endsWith(productImageFallback)) event.currentTarget.src = productImageFallback
+}
 export const mapProduct = (product: ApiProduct, index = 0): Product => ({
   id: product.id,
   slug: product.slug,
@@ -63,7 +67,7 @@ export const mapProduct = (product: ApiProduct, index = 0): Product => ({
   price: formatPrice(product.discountPrice ?? product.price),
   oldPrice: product.discountPrice ? formatPrice(product.price) : undefined,
   rating: product.rating.toFixed(1),
-  image: product.imageUrl || '/product-image-fallback.svg',
+  image: product.imageUrl || productImageFallback,
   tone: ['coral', 'blue', 'sand', 'green'][index % 4],
   stock: product.stock,
   brand: product.brand,
@@ -112,7 +116,7 @@ export function logout() {
 
 export async function ensureDemoSession(): Promise<string | null> {
   const saved = localStorage.getItem('shopsense-token')
-  const demoMode = import.meta.env.VITE_DEMO_MODE !== 'false'
+  const demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
   if (!demoMode) return null
   if (demoSessionPromise) return demoSessionPromise
 
@@ -191,7 +195,7 @@ export async function addCartItem(productId: string, quantity = 1): Promise<Cart
     body: JSON.stringify({ productId, quantity }),
   })
   let response = await request()
-  if ((response.status === 401 || response.status === 403) && import.meta.env.VITE_DEMO_MODE !== 'false') {
+  if ((response.status === 401 || response.status === 403) && import.meta.env.VITE_DEMO_MODE === 'true') {
     localStorage.removeItem('shopsense-token')
     localStorage.removeItem('shopsense-user')
     await ensureDemoSession()
@@ -387,4 +391,10 @@ export async function getAdminProducts(): Promise<ProductPage> {
 export async function deleteAdminProduct(productId: string): Promise<void> {
   const response = await fetch(apiUrl(`/api/products/${encodeURIComponent(productId)}`), { method: 'DELETE', headers: getAuthHeaders() })
   if (!response.ok) throw new Error('Unable to delete product')
+}
+
+export async function getPhotographedProducts(signal?: AbortSignal): Promise<Product[]> {
+  const response = await fetch(apiUrl('/api/products/photographed'), { signal })
+  if (!response.ok) throw new Error('Unable to load featured product photos')
+  return (await response.json() as ApiProduct[]).map(mapProduct)
 }

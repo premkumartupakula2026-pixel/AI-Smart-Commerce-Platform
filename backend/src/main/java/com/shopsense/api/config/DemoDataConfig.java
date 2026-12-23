@@ -17,6 +17,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 public class DemoDataConfig {
@@ -26,10 +29,12 @@ public class DemoDataConfig {
             CategoryRepository categories,
             ProductRepository products,
             UserRepository users,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            @Value("${shopsense.demo.accounts-enabled:false}") boolean demoAccounts
     ) {
         return args -> {
 
+            if (demoAccounts) {
             seedUser(
                     users,
                     passwordEncoder,
@@ -49,6 +54,8 @@ public class DemoDataConfig {
                     "AdminPass!23",
                     Role.ADMIN
             );
+
+            }
 
             Map<String, String> categoryNames = Map.ofEntries(
                     Map.entry("electronics", "Electronics"),
@@ -1445,7 +1452,7 @@ public class DemoDataConfig {
                                 Map.entry("pet-supplies", new String[]{"Dog Food", "Cat Food", "Pet Toys", "Collars", "Leashes", "Pet Beds", "Grooming Supplies", "Feeding Bowls", "Pet Treats", "Pet Accessories"})
                 );
                 int index = 1;
-                for (Map.Entry<String, String[]> entry : types.entrySet()) {
+                for (Map.Entry<String, String[]> entry : new java.util.TreeMap<>(types).entrySet()) {
                         Category category = categories.get(entry.getKey());
                         for (String type : entry.getValue()) {
                                 String[] brands = brandsFor(entry.getKey(), type);
@@ -1457,7 +1464,7 @@ public class DemoDataConfig {
                                         product(products, category, brand + " " + model, slug, brand,
                                                         "A reliable " + type.toLowerCase() + " from " + brand + " for everyday use.",
                                                             brand + " " + type + " for everyday use.", priceFor(entry.getKey(), type, index), discountFor(entry.getKey(), type, index, variant),
-                                                        "CAT-" + entry.getKey().substring(0, 3).toUpperCase() + "-" + index + "-" + variant, 12 + variant * 4,
+                                                        "CAT-V2-" + UUID.nameUUIDFromBytes(slug.getBytes(StandardCharsets.UTF_8)), 12 + variant * 4,
                                                         materialFor(entry.getKey()), colorFor(variant), entry.getKey() + "," + type.toLowerCase().replace(' ', ',') + "," + brand.toLowerCase().replace(' ', ','), type, images.get(variant));
                                 }
                                 index++;
@@ -1531,42 +1538,60 @@ public class DemoDataConfig {
             String productType,
             String image
     ) {
-        Product product = repository.findBySku(sku).orElseGet(Product::new);
-
+        boolean generated = sku.startsWith("CAT-V2-");
+        // Generated SKU numbers previously depended on unordered Map iteration.
+        // Match the existing slug instead, keeping existing product IDs and stock.
+        var existing = generated ? repository.findBySlug(slug) : repository.findBySku(sku);
+        if (existing.isPresent()) {
+            Product product = existing.get();
+            // Only repair an untouched seed record, never a renamed/admin-created record.
+            if (!Objects.equals(product.getName(), name) || !Objects.equals(product.getSlug(), slug)) return;
+            if (Objects.equals(product.getImageUrl(), image)) {
+                product.setImageUrl(SeedCatalogImages.verifiedImage(slug));
+                if (generated) {
+                    product.setName("Demo " + productType + " – Sample " + (Integer.parseInt(slug.substring(slug.lastIndexOf('-') + 1)) + 1));
+                    product.setBrand("ShopSense Demo");
+                    product.setDescription("Fictional sample listing for testing catalog filters and shopping workflows. Not an actual branded SKU.");
+                    product.setShortDescription("Demo listing; specifications and price are illustrative.");
+                    product.setMaterial(null);
+                    product.setColor(null);
+                    product.setTags(category.getSlug() + "," + productType + ",demo-catalog");
+                } else {
+                    product.setTags((product.getTags() == null ? "" : product.getTags() + ",") + "demo-catalog");
+                    // Seed colors and materials are unverified variant data.
+                    if (Objects.equals(product.getColor(), color)) product.setColor(null);
+                    if (Objects.equals(product.getMaterial(), material)) product.setMaterial(null);
+                }
+                double oldDemoRating = 3.8 + ((Math.abs(product.getSku().hashCode()) % 11) / 10.0);
+                int oldDemoReviews = 12 + Math.abs(product.getSku().hashCode() % 180);
+                if (product.getRating().compareTo(BigDecimal.valueOf(Math.min(4.8, oldDemoRating)).setScale(2, java.math.RoundingMode.HALF_UP)) == 0
+                        && product.getReviewCount() == oldDemoReviews) {
+                    product.setRating(BigDecimal.ZERO);
+                    product.setReviewCount(0);
+                }
+                repository.save(product);
+            }
+            return;
+        }
+        Product product = new Product();
         product.setCategory(category);
         product.setProductType(productType);
-        product.setName(name);
+        product.setName(generated ? "Demo " + productType + " – Sample " + (Integer.parseInt(slug.substring(slug.lastIndexOf('-') + 1)) + 1) : name);
         product.setSlug(slug);
-        product.setBrand(brand);
-        product.setDescription(description);
-        product.setShortDescription(shortDescription);
+        product.setBrand(generated ? "ShopSense Demo" : brand);
+        product.setDescription(generated ? "Fictional sample listing for testing catalog filters and shopping workflows. Not an actual branded SKU." : description);
+        product.setShortDescription(generated ? "Demo listing; specifications and price are illustrative." : shortDescription);
         product.setPrice(BigDecimal.valueOf(price));
-        product.setDiscountPrice(
-                discount == null
-                        ? null
-                        : BigDecimal.valueOf(discount)
-        );
+        product.setDiscountPrice(discount == null ? null : BigDecimal.valueOf(discount));
         product.setSku(sku);
         product.setStock(stock);
-        product.setMaterial(material);
-        product.setColor(color);
-        product.setTags(tags);
-        product.setImageUrl(image);
-
-        /*
-         * Deterministic demo ratings.
-         * Keep values within 3.8–4.8.
-         */
-        double rating = 3.8 + ((Math.abs(sku.hashCode()) % 11) / 10.0);
-
-        product.setRating(
-                BigDecimal.valueOf(Math.min(4.8, rating))
-        );
-
-        product.setReviewCount(
-                12 + Math.abs(sku.hashCode() % 180)
-        );
-
+        product.setMaterial(null);
+        product.setColor(null);
+        product.setTags((generated ? category.getSlug() + "," + productType : tags) + ",demo-catalog");
+        // Never assign unrelated stock photographs to specific models.
+        product.setImageUrl(SeedCatalogImages.verifiedImage(slug));
+        product.setRating(BigDecimal.ZERO);
+        product.setReviewCount(0);
         repository.save(product);
     }
 }

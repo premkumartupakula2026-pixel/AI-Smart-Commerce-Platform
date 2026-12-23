@@ -1,13 +1,13 @@
 # ShopSense AI
 
-ShopSense AI is a recruiter-ready AI commerce platform with a live 12-category catalog, dependent filters, grounded product discovery, cart, wishlist, checkout, orders, reviews, and admin workflows.
+ShopSense AI is a recruiter-ready AI commerce platform with a 12-category demo catalog, dependent filters, grounded product discovery, cart, wishlist, checkout, orders, reviews, and admin workflows.
 
 ## Product direction
 
 - AI-first discovery with natural language prompts
 - Curated product browsing and recommendation surfaces
 - Responsive, accessible customer experience
-- Cascading category, product type, and brand filters sourced from real products
+- Cascading category, product type, and brand filters sourced from database records
 - Grounded AI search, assistant, recommendations, similar products, comparison, and budget bundles
 - JWT authentication with customer and admin roles
 
@@ -20,12 +20,12 @@ React + TypeScript + Vite, Spring Boot 3, Java 21, Spring Security, JWT, BCrypt,
 1. Copy `.env.example` to `.env` and replace secrets.
 2. Start PostgreSQL with `docker compose up postgres -d`, or run the complete stack with `docker compose up --build`.
 3. Run the frontend with `npm run dev`.
-4. Run the backend from `backend/` with `mvn spring-boot:run`.
-5. Open `http://localhost:5173` for the storefront and `http://localhost:8080/swagger-ui/index.html` for API docs.
+4. If not using the complete Compose stack, run the backend from `backend/` with `mvn spring-boot:run`.
+5. Open `http://localhost:5173` for the storefront, `http://localhost:5173/engineering` for the engineering lab, and `http://localhost:8080/swagger-ui/index.html` (8081 with Compose) for API docs.
 
 ## Catalog
 
-The seed contains exactly 12 canonical categories, 10 product types per category, and at least three real catalog products per type. Product type previews use three distinct stored product images. Brands are derived from the selected category and type.
+The demo seed maintains 12 canonical categories with 10 types per category. Listings, prices, inventory and specifications are illustrative. Generated products are clearly labeled demo records; only source-matched photos are seeded. Missing photos display an explicit placeholder. Existing administrator photos and prices/stocks are preserved. See [catalog integrity and image credits](docs/catalog-images.md).
 
 ## AI examples
 
@@ -38,7 +38,7 @@ AI responses are grounded in database product records and return the stored prod
 
 ## Environment
 
-Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `GEMINI_API_KEY`, and `VITE_DEMO_MODE`. Set `VITE_DEMO_MODE=false` for production deployments.
+Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and `VITE_DEMO_MODE`. Shared frontend demo login is disabled by default; enable it explicitly with `VITE_DEMO_MODE=true` only for a local demo. Set it to `false` for production deployments. Fresh demo accounts are disabled by default; only for disposable local demo environments, set SHOPSENSE_DEMO_ACCOUNTS_ENABLED=true. Existing shared accounts must be rotated/revoked by the administrator.
 
 ## Verification
 
@@ -49,3 +49,9 @@ Use `.env.example` for `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`,
 - Docker: `docker compose build && docker compose up`
 
 See [docs/architecture.md](docs/architecture.md) and [docs/api.md](docs/api.md) for current contracts. Gemini keys belong only in backend environment variables and are intentionally not used by browser code.
+
+See [Agent reliability update](docs/AGENT_RELIABILITY.md) for the agent's command format, safeguards, regression tests, and outstanding deployment limitations.
+
+## Engineering lab
+
+See [the 17-skill implementation map, runbook, and AWS/Kubernetes deployment example](docs/ENGINEERING_LAB.md). AWS resources are not provisioned by this repository.

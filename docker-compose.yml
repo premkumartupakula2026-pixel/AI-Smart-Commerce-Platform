@@ -19,10 +19,20 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-this-development-secret-to-a-long-random-value}
       FRONTEND_URL: http://localhost:5173,http://127.0.0.1:5173
       PORT: 8080
+      LANGGRAPH_URL: http://agent:8000
+      SHOPSENSE_DEMO_ACCOUNTS_ENABLED: ${SHOPSENSE_DEMO_ACCOUNTS_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
       - "8081:8080"
     depends_on:
       - postgres
+
+  agent:
+    build: ./agent-service
+    environment:
+      CATALOG_URL: http://backend:8080
+    depends_on:
+      - backend
 
   frontend:
     build:
