@@ -88,7 +88,7 @@ public class AIProductSearchService {
         SearchResponse searchResponse = search(query);
         List<String> queries = List.of(
             "wireless headphones under ₹5000",
-            "running shoes under ₹4000",
+            "yoga mats under ₹1000",
             "travel essentials under ₹3000"
         );
         String intent = searchResponse.criteria().category() == null ? "that request" : searchResponse.criteria().category() + " products";
@@ -223,7 +223,7 @@ public class AIProductSearchService {
         if (normalized.contains("book") || normalized.contains("stationery")) return "books-stationery";
         if (normalized.contains("automotive") || normalized.contains("car")) return "automotive";
         if (normalized.contains("pet") || normalized.contains("dog") || normalized.contains("cat")) return "pet-supplies";
-        return normalized;
+        return null;
     }
 
     private String normalizeType(String value) { return value == null ? null : value.trim().toLowerCase(Locale.ROOT).replace('-', ' '); }
@@ -241,7 +241,28 @@ public class AIProductSearchService {
         else if (normalized.contains("earbud")) { category = "electronics"; productType = "Earbuds"; }
         else if (normalized.contains("smartphone") || normalized.contains("phone")) { category = "electronics"; productType = "Smartphones"; }
         else if (normalized.contains("laptop")) { category = "electronics"; productType = "Laptops"; }
-        for (String candidate : List.of("sony", "bose", "jbl", "apple", "samsung", "oneplus", "dell", "hp", "lenovo", "asus", "logitech")) if (normalized.contains(candidate)) { brand = candidate; break; }
+        else if (normalized.contains("speaker")) { category = "electronics"; productType = "Speakers"; }
+        else if (normalized.contains("mug")) { category = "home-kitchen"; productType = "Mugs"; }
+        else if (normalized.contains("kettle")) { category = "home-kitchen"; productType = "Kettles"; }
+        else if (normalized.contains("coffee")) { category = "groceries"; productType = "Coffee"; }
+        else if (normalized.contains("jam")) { category = "groceries"; productType = "Jam"; }
+        else if (normalized.contains("sunglass")) { category = "fashion"; productType = "Sunglasses"; }
+        else if (normalized.contains("watch")) { category = "fashion"; productType = "Watches"; }
+        else if (normalized.contains("perfume") || normalized.contains("fragrance")) { category = "beauty"; productType = "Perfumes"; }
+        else if (normalized.contains("hand wash") || normalized.contains("soap")) { category = "beauty"; productType = "Hand Wash"; }
+        else if (normalized.contains("dumbbell")) { category = "sports-fitness"; productType = "Dumbbells"; }
+        else if (normalized.contains("yoga mat")) { category = "sports-fitness"; productType = "Yoga Mats"; }
+        else if (normalized.contains("suitcase")) { category = "travel"; productType = "Suitcases"; }
+        else if (normalized.contains("chair")) { category = "furniture-decor"; productType = "Chairs"; }
+        else if (normalized.contains("table")) { category = "furniture-decor"; productType = "Tables"; }
+        else if (normalized.contains("controller") || normalized.contains("gamepad")) { category = "gaming"; productType = "Controllers"; }
+        else if (normalized.contains("notebook")) { category = "books-stationery"; productType = "Notebooks"; }
+        else if (normalized.contains("pencil")) { category = "books-stationery"; productType = "Pencils"; }
+        else if (normalized.contains("tyre") || normalized.contains("tire")) { category = "automotive"; productType = "Tyres"; }
+        else if (normalized.contains("charger")) { category = "automotive"; productType = "Car Chargers"; }
+        else if (normalized.contains("bowl")) { category = "pet-supplies"; productType = "Pet Bowls"; }
+        else if (normalized.contains("chew toy") || normalized.contains("pet toy")) { category = "pet-supplies"; productType = "Pet Toys"; }
+        for (String candidate : List.of("sony", "bose", "jbl", "apple", "samsung", "oneplus", "dell", "hp", "lenovo", "asus", "logitech")) if (Pattern.compile("\\b" + Pattern.quote(candidate) + "\\b").matcher(normalized).find()) { brand = candidate; break; }
         Matcher max = Pattern.compile("(?:under|below|within|less than|upto|up to)\\s*(?:₹|rs\\.?\\s*)?([0-9,]+)").matcher(normalized);
         BigDecimal maxPrice = max.find() ? new BigDecimal(max.group(1).replace(",", "")) : null;
         Matcher min = Pattern.compile("(?:above|over|at least)\\s*(?:₹|rs\\.?\\s*)?([0-9,]+)").matcher(normalized);
@@ -250,3 +271,4 @@ public class AIProductSearchService {
         return new SearchCriteria(category, productType, brand, maxPrice, minPrice, minRating, List.of(normalized.split("\\s+")));
     }
 }
+

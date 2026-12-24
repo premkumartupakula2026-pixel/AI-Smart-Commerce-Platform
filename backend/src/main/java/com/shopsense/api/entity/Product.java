@@ -22,6 +22,7 @@ public class Product {
     @Column(nullable = false) private int reviewCount;
     @Column(nullable = false, length = 60) private String sku;
     @Column(nullable = false) private int stock;
+    @Column(nullable = false, columnDefinition = "boolean default false") private boolean archived;
     @Column(length = 100) private String material;
     @Column(length = 100) private String color;
     @Column(length = 1000) private String tags;
@@ -44,8 +45,10 @@ public class Product {
     public int getReviewCount() { return reviewCount; } public void setReviewCount(int value) { reviewCount = value; }
     public String getSku() { return sku; } public void setSku(String value) { sku = value; }
     public int getStock() { return stock; } public void setStock(int value) { stock = value; }
+    public boolean isArchived() { return archived; } public void setArchived(boolean value) { archived = value; }
     public String getMaterial() { return material; } public void setMaterial(String value) { material = value; }
     public String getColor() { return color; } public void setColor(String value) { color = value; }
     public String getTags() { return tags; } public void setTags(String value) { tags = value; }
     public String getImageUrl() { return imageUrl; } public void setImageUrl(String value) { imageUrl = value; }
 }
+

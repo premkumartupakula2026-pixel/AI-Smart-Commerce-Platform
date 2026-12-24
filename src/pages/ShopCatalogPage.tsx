@@ -9,18 +9,18 @@ import './category-discovery.css'
 
 const categories = ['electronics', 'home-kitchen', 'groceries', 'fashion', 'beauty', 'sports-fitness', 'travel', 'furniture-decor', 'gaming', 'books-stationery', 'automotive', 'pet-supplies']
 const discoveryCategories = [
-  { slug: 'electronics', name: 'Electronics', target: 'electronics', image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=85', examples: 'Headphones, Earbuds, Smartphones, Laptops, Keyboards, Mice, Speakers, Cameras, Monitors, Smartwatches' },
-  { slug: 'home-kitchen', name: 'Home & Kitchen', target: 'home-kitchen', image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=700&q=85', examples: 'Cookware, Coffee Makers, Mixers, Storage Boxes, Kitchen Tools, Dinnerware, Air Fryers, Lighting' },
-  { slug: 'groceries', name: 'Groceries', target: 'groceries', image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85', examples: 'Rice, Pulses, Snacks, Cereals, Coffee, Tea, Spices, Cooking Oil, Beverages, Dry Fruits' },
-  { slug: 'fashion', name: 'Fashion', target: 'fashion', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85', examples: 'T-Shirts, Shirts, Jeans, Trousers, Jackets, Dresses, Hoodies, Shoes, Sandals, Bags' },
-  { slug: 'beauty', name: 'Beauty & Personal Care', target: 'beauty', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=85', examples: 'Face Wash, Moisturizers, Serums, Shampoo, Hair Oil, Lip Tint, Body Lotion, Makeup, Grooming Kits' },
-  { slug: 'sports-fitness', name: 'Sports & Fitness', target: 'sports-fitness', image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=85', examples: 'Running Shoes, Sportswear, Yoga Mats, Dumbbells, Resistance Bands, Gym Bags, Water Bottles, Fitness Accessories' },
-  { slug: 'travel-luggage', name: 'Travel & Luggage', target: 'travel', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=85', examples: 'Backpacks, Suitcases, Duffel Bags, Travel Organizers, Passport Holders, Neck Pillows, Travel Bottles' },
-  { slug: 'furniture-decor', name: 'Furniture & Decor', target: 'furniture-decor', image: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=700&q=85', examples: 'Desks, Chairs, Tables, Lamps, Cushions, Rugs, Wall Decor, Shelves, Storage Units' },
-  { slug: 'gaming', name: 'Gaming', target: 'gaming', image: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=700&q=85', examples: 'Gaming Keyboards, Gaming Mice, Controllers, Headsets, Webcams, Mouse Pads, Gaming Chairs, Accessories' },
-  { slug: 'books-stationery', name: 'Books & Stationery', target: 'books-stationery', image: 'https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=700&q=85', examples: 'Fiction Books, Textbooks, Notebooks, Journals, Pens, Pencils, Art Supplies, Planners, Study Materials' },
-  { slug: 'automotive', name: 'Automotive', target: 'automotive', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=85', examples: 'Car Phone Mounts, Seat Covers, Cleaning Kits, Air Fresheners, Chargers, Car Organizers, Tools, Accessories' },
-  { slug: 'pet-supplies', name: 'Pet Supplies', target: 'pet-supplies', image: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=700&q=85', examples: 'Dog Food, Cat Food, Pet Toys, Collars, Leashes, Beds, Grooming Supplies, Feeding Bowls, Pet Accessories' },
+  { slug: 'electronics', name: 'Electronics', target: 'electronics', image: '/catalog/headphones.jpg', examples: 'Headphones, Speakers' },
+  { slug: 'home-kitchen', name: 'Home & Kitchen', target: 'home-kitchen', image: '/catalog/mug.jpg', examples: 'Mugs, Kettles' },
+  { slug: 'groceries', name: 'Groceries', target: 'groceries', image: '/catalog/coffee.jpg', examples: 'Coffee, Jam' },
+  { slug: 'fashion', name: 'Fashion', target: 'fashion', image: '/catalog/sunglasses.jpg', examples: 'Sunglasses, Watches' },
+  { slug: 'beauty', name: 'Beauty & Personal Care', target: 'beauty', image: '/catalog/perfume.jpg', examples: 'Perfumes, Hand Wash' },
+  { slug: 'sports-fitness', name: 'Sports & Fitness', target: 'sports-fitness', image: '/catalog/dumbbell.jpg', examples: 'Dumbbells, Yoga Mats' },
+  { slug: 'travel-luggage', name: 'Travel & Luggage', target: 'travel', image: '/catalog/suitcase.jpg', examples: 'Suitcases, Backpacks' },
+  { slug: 'furniture-decor', name: 'Furniture & Decor', target: 'furniture-decor', image: '/catalog/chair.jpg', examples: 'Chairs, Tables' },
+  { slug: 'gaming', name: 'Gaming', target: 'gaming', image: '/catalog/controller.jpg', examples: 'Controllers, Gaming Mice' },
+  { slug: 'books-stationery', name: 'Books & Stationery', target: 'books-stationery', image: '/catalog/notebook.jpg', examples: 'Notebooks, Pencils' },
+  { slug: 'automotive', name: 'Automotive', target: 'automotive', image: '/catalog/tire.jpg', examples: 'Tyres, Car Chargers' },
+  { slug: 'pet-supplies', name: 'Pet Supplies', target: 'pet-supplies', image: '/catalog/bowl.jpg', examples: 'Pet Bowls, Pet Toys' },
 ]
 const pageSize = 12
 
@@ -198,3 +198,4 @@ export function ShopCatalogPage() {
     </main>
   )
 }
+

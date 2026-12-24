@@ -42,7 +42,7 @@ public class WishlistService {
     }
 
     public WishlistResponse add(String email, AddWishlistItemRequest request) {
-        Product product = products.findById(request.productId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        Product product = products.findById(request.productId()).filter(p -> !p.isArchived()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         Wishlist wishlist = wishlist(email);
         boolean exists = wishlist.getItems().stream().anyMatch(item -> item.getProduct().getId().equals(product.getId()));
         if (!exists) {
@@ -62,11 +62,14 @@ public class WishlistService {
     }
 
     private Wishlist wishlist(String email) {
-        return wishlists.findByUserEmailIgnoreCase(email).orElseGet(() -> {
+        Wishlist found = wishlists.findByUserEmailIgnoreCase(email).orElseGet(() -> {
             User user = users.findByEmailIgnoreCase(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
             Wishlist created = new Wishlist();
             created.setUser(user);
             return wishlists.save(created);
         });
+        found.getItems().removeIf(item -> item.getProduct().isArchived());
+        return found;
     }
 }
+

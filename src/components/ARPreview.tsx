@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Product3DType } from './Product3DViewer'
 
-export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) {
-  const [status, setStatus] = useState('Place an illustrative ' + type + ' on a detected surface.')
+export default function ARPreview({ type = 'chair', modelUrl, productName }: { type?: Product3DType; modelUrl?: string; productName?: string }) {
+  const label = productName || 'illustrative ' + type
+  const [status, setStatus] = useState('Place ' + label + ' on a detected surface. Demo scale is approximate.')
   const [active, setActive] = useState(false)
   const sessionRef = useRef<XRSession | null>(null)
   const mounted = useRef(false)
@@ -29,7 +31,8 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material)
       mesh.position.set(x, y, z); chair.add(mesh); meshes.push(mesh)
     }
-    if (type === 'chair') {
+    if (modelUrl) { /* Load the exact product after requesting the XR session. */ }
+    else if (type === 'chair') {
       box(0, 0.45, 0, 0.5, 0.07, 0.5)
       box(0, 0.7, -0.22, 0.5, 0.5, 0.06)
       for (const x of [-0.19, 0.19]) for (const z of [-0.19, 0.19]) box(x, 0.2, z, 0.05, 0.4, 0.05)
@@ -53,6 +56,14 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 2.5))
     const reticle = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }))
     reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle)
+    let loadedModel: THREE.Object3D | undefined
+    const disposeModel = (model: THREE.Object3D) => model.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose()
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        materials.forEach((m: THREE.Material) => m.dispose())
+      }
+    })
     let disposed = false
     const cleanup = () => {
       if (disposed) return
@@ -61,6 +72,7 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
       renderer?.setAnimationLoop(null)
       renderer?.dispose()
       material.dispose(); meshes.forEach(mesh => mesh.geometry.dispose())
+      if (loadedModel) disposeModel(loadedModel)
       reticle.geometry.dispose(); reticle.material.dispose()
       sessionRef.current = null
       if (mounted.current) setActive(false)
@@ -75,6 +87,19 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
       renderer.xr.enabled = true
       renderer.xr.setReferenceSpaceType('local')
       await renderer.xr.setSession(session)
+      if (modelUrl) {
+        const gltf = await new GLTFLoader().loadAsync(modelUrl)
+        if (disposed || !mounted.current) { disposeModel(gltf.scene); return }
+        loadedModel = gltf.scene
+        const bounds = new THREE.Box3().setFromObject(loadedModel)
+        const size = bounds.getSize(new THREE.Vector3())
+        const extent = Math.max(size.x, size.y, size.z)
+        if (!Number.isFinite(extent) || extent <= 0) throw new Error('Empty model')
+        const center = bounds.getCenter(new THREE.Vector3()); center.y = bounds.min.y
+        loadedModel.position.sub(center)
+        const scaleGroup = new THREE.Group(); scaleGroup.add(loadedModel); scaleGroup.scale.setScalar(0.5 / extent)
+        chair.add(scaleGroup)
+      }
       const viewerSpace = await session.requestReferenceSpace('viewer')
       hitSource = await session.requestHitTestSource?.({ space: viewerSpace })
       if (!hitSource) throw new Error('Surface hit testing unavailable')
@@ -90,7 +115,7 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
         if (pose) reticle.matrix.fromArray(pose.transform.matrix)
         renderer?.render(scene, camera)
       })
-      if (mounted.current) setStatus('Scan a surface, then tap its marker to place the illustrative ' + type + '.')
+      if (mounted.current) setStatus('Scan a surface, then tap its marker to place ' + label + '. Demo scale is approximate.')
     } catch {
       if (session) await session.end().catch(() => undefined)
       cleanup()
@@ -100,3 +125,4 @@ export default function ARPreview({ type = 'chair' }: { type?: Product3DType }) 
 
   return <div><p role="status">{status}</p><button className="dark-button" disabled={active} onClick={() => void start()}>Start immersive AR</button>{active && <button type="button" onClick={() => void sessionRef.current?.end()}>End AR</button>}</div>
 }
+

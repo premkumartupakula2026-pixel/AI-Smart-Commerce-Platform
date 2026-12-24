@@ -25,7 +25,7 @@ React + TypeScript + Vite, Spring Boot 3, Java 21, Spring Security, JWT, BCrypt,
 
 ## Catalog
 
-The demo seed maintains 12 canonical categories with 10 types per category. Listings, prices, inventory and specifications are illustrative. Generated products are clearly labeled demo records; only source-matched photos are seeded. Missing photos display an explicit placeholder. Existing administrator photos and prices/stocks are preserved. See [catalog integrity and image credits](docs/catalog-images.md).
+The demo seed supplies 24 original ShopSense Studio products, exactly two in each of 12 categories. Each uses a locally hosted GLB and a thumbnail rendered from the same mesh. The startup migration archives displaced products, removes obsolete cart/wishlist entries, and retains existing accounts and historical orders. See [catalog integrity](docs/catalog-images.md).
 
 ## AI examples
 
@@ -59,3 +59,4 @@ See [the 17-skill implementation map, runbook, and AWS/Kubernetes deployment exa
 ### Demonstrate the full stack
 
 The Engineering Lab includes on-demand 3D, mobile WebXR compatibility, live REST measurements, optional Gemini-directed LangGraph tools, and peer product sharing. Product details subscribe to committed checkout stock notifications. See [Render setup](docs/RENDER_DEPLOYMENT.md), [Kubernetes/AWS verification](docs/ENGINEERING_LAB.md), and the [catalog photo policy](docs/catalog-images.md). Actual cloud, GPU, mobile AR and multi-network WebRTC require configured infrastructure and device testing.
+

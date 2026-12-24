@@ -27,7 +27,7 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> search(String search, String category, String productType, String brand, BigDecimal minPrice, BigDecimal maxPrice, BigDecimal minRating, boolean inStock, boolean outOfStock, Pageable pageable) {
-        Specification<Product> specification = (root, query, cb) -> cb.conjunction();
+        Specification<Product> specification = (root, query, cb) -> cb.isFalse(root.get("archived"));
         if (search != null && !search.isBlank()) {
             String[] terms = search.trim().toLowerCase().split("\\s+");
             for (String token : terms) {
@@ -63,9 +63,9 @@ public class ProductService {
         return search(search, category, null, brand, minPrice, maxPrice, minRating, inStock, outOfStock, pageable);
     }
     @Transactional(readOnly = true)
-    public ProductResponse findById(UUID id) { return toResponse(products.findById(id).orElseThrow(() -> notFound("Product not found"))); }
+    public ProductResponse findById(UUID id) { return toResponse(products.findById(id).filter(p -> !p.isArchived()).orElseThrow(() -> notFound("Product not found"))); }
     @Transactional(readOnly = true)
-    public ProductResponse findBySlug(String slug) { return toResponse(products.findFirstBySlugOrderByIdAsc(slug).orElseThrow(() -> notFound("Product not found"))); }
+    public ProductResponse findBySlug(String slug) { return toResponse(products.findFirstBySlugAndArchivedFalseOrderByIdAsc(slug).orElseThrow(() -> notFound("Product not found"))); }
     @Transactional(readOnly = true)
     public ProductResponse findExactByName(String name) {
         if (name == null || name.isBlank()) return null;
@@ -96,8 +96,9 @@ public class ProductService {
     }
 
     public ProductResponse create(ProductCreateRequest request) { Product product = new Product(); apply(product, request); return toResponse(products.save(product)); }
-    public ProductResponse update(UUID id, ProductUpdateRequest request) { Product product = products.findById(id).orElseThrow(() -> notFound("Product not found")); apply(product, request); return toResponse(products.save(product)); }
-    public void delete(UUID id) { if (!products.existsById(id)) throw notFound("Product not found"); products.deleteById(id); }
+    public ProductResponse update(UUID id, ProductUpdateRequest request) { Product product = products.findById(id).filter(p -> !p.isArchived()).orElseThrow(() -> notFound("Product not found")); apply(product, request); return toResponse(products.save(product)); }
+    @Transactional
+    public void delete(UUID id) { Product p = products.findById(id).filter(item -> !item.isArchived()).orElseThrow(() -> notFound("Product not found")); p.setArchived(true); products.save(p); }
     private void apply(Product product, ProductCreateRequest request) { product.setName(request.name()); product.setSlug(request.slug()); product.setBrand(request.brand()); product.setDescription(request.description()); product.setShortDescription(request.shortDescription()); product.setPrice(request.price()); product.setDiscountPrice(request.discountPrice()); product.setCategory(category(request.categoryId())); product.setProductType(request.productType()); product.setSku(request.sku()); product.setStock(request.stock()); product.setMaterial(request.material()); product.setColor(request.color()); product.setTags(request.tags()); product.setImageUrl(request.imageUrl()); }
     private void apply(Product product, ProductUpdateRequest request) { product.setName(request.name()); product.setDescription(request.description()); product.setShortDescription(request.shortDescription()); product.setPrice(request.price()); product.setDiscountPrice(request.discountPrice()); product.setCategory(category(request.categoryId())); product.setProductType(request.productType()); product.setStock(request.stock()); product.setMaterial(request.material()); product.setColor(request.color()); product.setTags(request.tags()); product.setImageUrl(request.imageUrl()); }
     private Category category(UUID id) { return categories.findById(id).orElseThrow(() -> notFound("Category not found")); }
@@ -105,3 +106,4 @@ public class ProductService {
     private ResponseStatusException notFound(String message) { return new ResponseStatusException(HttpStatus.NOT_FOUND, message); }
     public record TypeResponse(String name, long productCount, List<String> images) {}
 }
+

@@ -1,5 +1,5 @@
 import { catalogImageError, productHref, productImageFallback } from '../services/productService'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   createOrder,
@@ -29,6 +29,7 @@ import { useLiveStock } from '../components/useLiveStock'
 import CatalogSpatialPreview from '../components/CatalogSpatialPreview'
 import { verifiedProductModel } from '../components/productModels'
 import { supported3DType } from '../components/spatialTypes'
+const ProductAR = lazy(() => import('../components/ARPreview'))
 
 export function RoutePage({ title, description, action }: { title: string; description: string; action: string }) {
   const navigate = useNavigate()
@@ -440,6 +441,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
   const [reviewText, setReviewText] = useState('')
   const [reviewRating, setReviewRating] = useState(5)
   const [show3D, setShow3D] = useState(false)
+  const [showAR, setShowAR] = useState(false)
   const updateLiveStock = useCallback((stock: number) => {
     setProduct(current => current ? { ...current, stock, inStock: stock > 0 } : current)
     setQuantity(current => Math.min(current, Math.max(stock, 1)))
@@ -513,7 +515,8 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
 
   const discount = product.oldPrice ? Math.round((1 - Number(product.price.replace(/[^0-9]/g, '')) / Number(product.oldPrice.replace(/[^0-9]/g, ''))) * 100) : 0
   const wishlistSaved = isInWishlist(product.id!)
-  const hasSpatialPreview = product.image !== productImageFallback || Boolean(verifiedProductModel(product))
+  const model = verifiedProductModel(product)
+  const hasSpatialPreview = product.image !== productImageFallback || Boolean(model)
 
   return (
     <main className="route-page product-detail-page">
@@ -554,13 +557,14 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
                 {show3D ? 'View product image' : 'View in 3D'}
               </button>
             )}
-            {supported3DType(product.category, product.productType || '', product.name) && (
+            {model ? <button className="secondary-button route-action" type="button" onClick={() => setShowAR(value => !value)}>{showAR ? "Hide AR" : "View in AR"}</button> : supported3DType(product.category, product.productType || '', product.name) && (
               <Link className="secondary-button route-action" to={`/engineering?preview=${supported3DType(product.category, product.productType || "", product.name)}`}>Try generic AR demo</Link>
             )}
             <button className="dark-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
             <button className="secondary-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag(true)}>Add to bag &amp; checkout</button>
             <button className="dark-button route-action" onClick={() => void handleToggleWishlist()}>{wishlistSaved ? 'Saved to wishlist' : 'Save to wishlist'} <span>♡</span></button>
           </div>
+          {showAR && model && <Suspense fallback={<p role="status">Loading product AR…</p>}><ProductAR modelUrl={model.path} productName={product.name} /></Suspense>}
 
           {message && <p className="route-description detail-message" role="status">{message} {message.includes("sign in") && <Link to="/login" state={{ from: productHref(product) }}>Sign in to continue</Link>}</p>}
           
@@ -832,3 +836,4 @@ export function OrderDetailPage() {
   if (!order) return <RoutePage title="Loading order" description="Preparing your order details." action="Return home" />
   return <main className="route-page order-detail-page"><Link className="brand route-brand" to="/"><span className="brand-mark">S</span><span>ShopSense <i>AI</i></span></Link><Link className="text-link" to="/orders">← Order history</Link><div className="order-detail-heading"><div><p className="eyebrow">Order placed {new Date(order.createdAt).toLocaleDateString()}</p><h1>Order #{order.id.slice(0, 8)}</h1></div><span className="status-pill">{order.status}</span></div><div className="order-detail-layout"><section><h2>Items in this order</h2>{order.items.map((item) => <div className="order-detail-item" key={item.id}><img onError={catalogImageError} src={item.imageUrl} alt="" /><div><strong>{item.productName}</strong><span>{item.quantity} × ₹{item.unitPrice.toLocaleString('en-IN')}</span></div><strong>₹{item.lineTotal.toLocaleString('en-IN')}</strong></div>)}</section><aside className="order-summary-card"><h2>Delivery</h2><p>{order.shippingDetails.fullName}<br />{order.shippingDetails.address}<br />{order.shippingDetails.city}, {order.shippingDetails.state} {order.shippingDetails.postalCode}<br />{order.shippingDetails.country}</p><hr /><div><span>Subtotal</span><strong>₹{order.subtotal.toLocaleString('en-IN')}</strong></div><div><span>Shipping</span><strong>{order.shipping ? `₹${order.shipping.toLocaleString('en-IN')}` : 'Free'}</strong></div><div className="order-total"><span>Total</span><strong>₹{order.total.toLocaleString('en-IN')}</strong></div></aside></div></main>
 }
+
