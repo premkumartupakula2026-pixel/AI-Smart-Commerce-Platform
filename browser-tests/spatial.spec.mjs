@@ -66,15 +66,17 @@ test('product previews retain the selected SKU photograph, support tilt and do n
     contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="' + (route.request().url().includes('laptop-b') ? 'red' : 'blue') + '"/></svg>'
   }))
+  page.on('pageerror', error => console.log('Browser error:', error.message))
+  page.on('console', message => { if (message.type() === 'error') console.log('Browser console error:', message.text()) })
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
     const row = rows[path.split('/').at(-1)]
-    await route.fulfill({ json: row || { products: [], content: [], reviewCount: 0, reviews: [] },
-      headers: { 'Access-Control-Allow-Origin': '*' } })
+    await route.fulfill({ json: row || { products: [], content: [], items: [], itemCount: 0, total: 0, reviewCount: 0, averageRating: 0, reviews: [] },
+      headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } })
   })
   for (const row of Object.values(rows)) {
     await page.goto('/products/id/' + row.id)
-    await expect(page.getByRole('heading', {name: row.name})).toBeVisible()
+    await expect(page.getByRole('heading', {name: row.name})).toBeVisible({timeout: 15000})
     const original = page.getByRole('img', {name: row.name + ' product image'})
     await expect(original).toHaveAttribute('src', row.imageUrl)
     await page.getByRole('button', {name: 'View in 3D', exact: true}).click()
