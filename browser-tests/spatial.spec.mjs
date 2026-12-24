@@ -44,3 +44,55 @@ test('two browser tabs exchange a product UUID over a WebRTC data channel', asyn
   await page.getByRole('button', {name: 'Send product'}).click()
   await expect(other.getByRole('link', {name:'Open received product'})).toHaveAttribute('href','/products/id/11111111-1111-4111-8111-111111111111')
 })
+
+
+test('product previews retain the selected SKU photograph, support tilt and do not substitute generic geometry', async ({ page }) => {
+  const first = '11111111-1111-4111-8111-111111111111'
+  const second = '22222222-2222-4222-8222-222222222222'
+  const rows = {
+    [first]: { id: first, slug: 'test-laptop', name: 'Catalog Laptop A', brand: 'Test', categoryName: 'Electronics', categoryId: first,
+      productType: 'Laptops', price: 1000, rating: 4, stock: 2, sku: 'TEST-A', reviewCount: 0, description: 'Test item', shortDescription: 'Test laptop', imageUrl: '/catalog-fixtures/laptop.svg' },
+    [second]: { id: second, slug: 'test-laptop-b', name: 'Catalog Laptop B', brand: 'Test', categoryName: 'Electronics', categoryId: second,
+      productType: 'Laptops', price: 1200, rating: 4, stock: 1, sku: 'TEST-B', reviewCount: 0, description: 'Test item', shortDescription: 'Other laptop', imageUrl: '/catalog-fixtures/laptop-b.svg' },
+  }
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (type === 'webgl2' || type === 'webgl') return null
+      return original.call(this, type, ...args)
+    }
+  })
+  await page.route('**/catalog-fixtures/*.svg', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="' + (route.request().url().includes('laptop-b') ? 'red' : 'blue') + '"/></svg>'
+  }))
+  page.on('pageerror', error => console.log('Browser error:', error.message))
+  page.on('console', message => { if (message.type() === 'error') console.log('Browser console error:', message.text()) })
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const row = rows[path.split('/').at(-1)]
+    await route.fulfill({ json: row || { products: [], content: [], items: [], itemCount: 0, total: 0, reviewCount: 0, averageRating: 0, reviews: [] },
+      headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } })
+  })
+  for (const row of Object.values(rows)) {
+    await page.goto('/products/id/' + row.id)
+    await expect(page.getByRole('heading', {name: row.name})).toBeVisible({timeout: 15000})
+    const original = page.getByRole('img', {name: row.name + ' product image'})
+    await expect(original).toHaveAttribute('src', row.imageUrl)
+    await page.getByRole('button', {name: 'View in 3D', exact: true}).click()
+    const stage = page.locator('.catalog-photo-stage')
+    const photo = stage.getByRole('img', {name: row.name + ' catalog photograph'})
+    await expect(photo).toHaveAttribute('src', row.imageUrl)
+    await expect(photo).toBeVisible()
+    await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByText('This is a photo preview, not a full 360° product model.', {exact: false})).toBeVisible()
+    await page.getByRole('button', {name: 'Rotate photo right'}).click()
+    await expect(stage).toHaveAttribute('data-yaw', '15')
+    await page.getByRole('button', {name: 'Zoom in', exact: true}).click()
+    await expect(stage).toHaveAttribute('data-zoom', '1.1')
+    await page.getByRole('button', {name: 'Reset', exact: true}).click()
+    await expect(stage).toHaveAttribute('data-yaw', '0')
+    await page.getByRole('button', {name: 'View product image', exact: true}).click()
+    await expect(original).toHaveAttribute('src', row.imageUrl)
+  }
+})

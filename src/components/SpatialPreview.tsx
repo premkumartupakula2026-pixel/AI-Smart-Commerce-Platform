@@ -10,7 +10,7 @@ class ViewerBoundary extends Component<{ fallback: ReactNode; children: ReactNod
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-export default function SpatialPreview({ type, fallbackImage }: { type: Product3DType; fallbackImage: string }) {
+export default function SpatialPreview({ type, fallbackImage, modelUrl, modelAttribution }: { type: Product3DType; fallbackImage: string; modelUrl?: string; modelAttribution?: string }) {
   const fallback = <div className="three-fallback"><img src={fallbackImage} onError={catalogImageError} alt="Product catalog image" /><p role="status">3D could not start. Showing the catalog image instead.</p></div>
-  return <ViewerBoundary key={type + fallbackImage} fallback={fallback}><Suspense fallback={<p role="status">Loading 3D viewer…</p>}><Viewer type={type} fallbackImage={fallbackImage} /></Suspense></ViewerBoundary>
+  return <ViewerBoundary key={type + fallbackImage + (modelUrl || "")} fallback={fallback}><Suspense fallback={<p role="status">Loading 3D viewer…</p>}><Viewer type={type} fallbackImage={fallbackImage} modelUrl={modelUrl} modelAttribution={modelAttribution} /></Suspense></ViewerBoundary>
 }
