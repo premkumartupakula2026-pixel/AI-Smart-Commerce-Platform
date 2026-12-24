@@ -163,7 +163,7 @@ export function EngineeringPage() {
         <form onSubmit={event => { event.preventDefault(); void runGraph() }}>
           <label>Category<select value={category} onChange={event => setCategory(event.target.value)}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>Budget (₹)<input type="number" min="1" max="1000000" required value={budget} onChange={event => setBudget(event.target.value)} /></label>
-          <label>Shopping preference (optional)<input maxLength={240} value={preference} onChange={event => setPreference(event.target.value)} placeholder="e.g. highest-rated laptop" /></label><button className="dark-button" disabled={busy} type="submit">{busy ? 'Running…' : 'Run workflow'}</button>
+          <label>Shopping preference (optional)<input maxLength={240} value={preference} onChange={event => setPreference(event.target.value)} placeholder="e.g. portable speaker under budget" /></label><button className="dark-button" disabled={busy} type="submit">{busy ? 'Running…' : 'Run workflow'}</button>
         </form>
         <p role="status">{graphStatus}</p>
         {graph && <><p>{graph.mode}</p><ol>{graph.trace.map(step => <li key={step}>{step}</li>)}</ol>{graph.summary && <p>Ranked by {graph.summary.ranking} · {graph.summary.returned} verified products{graph.summary.budgetRemainingOnLowest !== null && ` · ₹${graph.summary.budgetRemainingOnLowest.toLocaleString('en-IN')} left after lowest-priced result`}</p>}{graph.products.length === 0 ? <p>No in-stock products matched.</p> : <ul>{graph.products.map(product => <li key={product.id}><Link to={productHref(product)}>{product.name}</Link> · ₹{product.price.toLocaleString('en-IN')} · {product.stock} in stock · ★ {product.rating}</li>)}</ul>}</>}
@@ -184,29 +184,12 @@ export function EngineeringPage() {
       </section>
       <section className="engineering-panel" id="catalog">
         <h2>Catalog integrity</h2>
-        <p>Seed listings are demo data. Prices, inventory and specifications are illustrative, not live retailer information. Unverified images are omitted rather than showing another product. Existing administrator photos are retained.</p>
-        <p>Model and model-family photo sources (variants may differ; unmodified except preview sizing):</p>
-        <ul>
-          <li><a href="https://commons.wikimedia.org/wiki/File:AirPods_Pro_2.jpg">AirPods Pro</a> · Aconcagua · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:G502_Hero.jpg">Logitech G502 Hero</a> · Spiileer · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS03.jpg">Logitech MX Master 3S</a> · Hayden Schiff · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Canon_EOS_R50_Black.jpg">Canon EOS R50 (black)</a> · CNEcija12345 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg">Logitech MX Keys</a> · TaurusEmerald · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:AirPods_3.jpg">Apple AirPods 3rd Gen</a> · Yovt · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:MacBook_Air_.jpg">Apple MacBook Air (M1 2020 pictured)</a> · 令和しゃちょー · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Ikea_Bekant_Sit_Stand_Desk_(19548014198).jpg">IKEA BEKANT (sit/stand variant pictured)</a> · Mack Male · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Nike_Running_Shoes.jpg">Nike Pegasus (37 pictured)</a> · GautamSudhanshu · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg">Levi’s 501</a> · Köttbulleledaren · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:DeLonghi_Kaffeevollautomat.jpg">De’Longhi automatic coffee maker</a> · De’Longhi Deutschland GmbH · <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg">Bose QuietComfort 35 II (family example)</a> · Carsonjp21 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:GooglePixel3aAndroid12.jpg">Google Pixel 3a (family example)</a> · ShadowRobotnikULF · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds.jpg">Samsung Galaxy Buds 2019</a> · Kskhh · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Apple_Watch_Series_7_Black_45mm.jpg">Apple Watch Series 7 (family example)</a> · Luther King School Photos · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Adidas_Ultra_Boost_2015_model_.jpg">Adidas Ultraboost 2015 (family example)</a> · Wet Af · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Aeron_Chair_by_Herman_Miller_(9446986497).jpg">Herman Miller Aeron chair (family example)</a> · Cubicle Sherpa · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Asus_vivobook.jpg">ASUS VivoBook (family example)</a> · JIYAJOJU · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li></ul>
+        <p>24 original ShopSense Studio products, two per category. Each thumbnail is a studio render of its corresponding GLB mesh. Prices, inventory and specifications are demo data, not real retailer information.</p>
+        <p>Rotate, zoom and inspect the exact same product in 3D. No external product photographs or marketplace models are needed.</p>
         <Link to="/shop">Inspect the catalog →</Link>
       </section>
     </div>
     <section className="engineering-panel"><h2>17-skill implementation map</h2><p>Deployment files are provided, not evidence of a live AWS or Kubernetes deployment.</p><dl className="skill-map">{skills.map(([skill, evidence]) => <div key={skill}><dt>{skill}</dt><dd>{evidence}</dd></div>)}</dl></section>
   </main>
 }
+

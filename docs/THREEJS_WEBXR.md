@@ -29,3 +29,8 @@ This implementation reports browser support honestly. It does not simulate place
 - Unsupported WebGL: show the product catalog image.
 - Unsupported WebXR: show the 3D viewer and HTTPS guidance.
 - No active AR session: do not present a fake placement reticle or scale control.
+
+
+## Exact catalog assets
+
+The 24 ShopSense Studio listings use original GLB files and matching JPEG renders from the same meshes. The catalog detail page uses the matching model in WebGL and WebXR (approximate demonstration scale); the Engineering Lab still includes procedural representative examples. Actual immersive AR requires a compatible mobile browser and device.

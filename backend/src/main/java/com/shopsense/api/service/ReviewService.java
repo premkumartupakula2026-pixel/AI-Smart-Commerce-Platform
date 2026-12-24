@@ -26,7 +26,7 @@ public class ReviewService {
 
     @Transactional
     public ReviewResponse create(String email, CreateReviewRequest request) {
-        Product product = products.findById(request.productId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        Product product = products.findById(request.productId()).filter(p -> !p.isArchived()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         User user = users.findByEmailIgnoreCase(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
         reviews.findByProductAndUser(product, user).ifPresent(existing -> {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already reviewed this product");
@@ -51,7 +51,7 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public ReviewSummaryResponse getForProduct(UUID productId) {
-        Product product = products.findById(productId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        Product product = products.findById(productId).filter(p -> !p.isArchived()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         List<Review> all = reviews.findByProductOrderByCreatedAtDesc(product);
         List<ReviewResponse> responses = all.stream().map(r -> new ReviewResponse(
             r.getId(), r.getProduct().getId(), r.getUser().getFirstName() + " " + r.getUser().getLastName(), r.getRating(), r.getReviewText(), r.getCreatedAt()
@@ -60,3 +60,4 @@ public class ReviewService {
         return new ReviewSummaryResponse(average, all.size(), responses);
     }
 }
+

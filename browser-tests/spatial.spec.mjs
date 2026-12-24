@@ -96,3 +96,61 @@ test('product previews retain the selected SKU photograph, support tilt and do n
     await expect(original).toHaveAttribute('src', row.imageUrl)
   }
 })
+
+
+test('all 24 original catalog photos and GLBs are valid and match their product keys', async ({ request }) => {
+  const { readFile } = await import('node:fs/promises')
+  const manifest = JSON.parse(await readFile(new URL('../src/components/spatialCatalog.json', import.meta.url), 'utf8'))
+  const backend = JSON.parse(await readFile(new URL('../backend/src/main/resources/spatial-catalog.json', import.meta.url), 'utf8'))
+  expect(manifest).toEqual(backend)
+  expect(manifest).toHaveLength(24)
+  expect(new Set(manifest.map(row => row.sku)).size).toBe(24)
+  const categories = {}
+  for (const row of manifest) {
+    categories[row.category] = (categories[row.category] || 0) + 1
+    expect(row.image).toBe('/catalog/' + row.key + '.jpg')
+    expect(row.model).toBe('/models/' + row.key + '.glb')
+    const photo = await request.get(row.image)
+    expect(photo.ok()).toBeTruthy()
+    expect((await photo.body()).subarray(0, 2).toString('hex')).toBe('ffd8')
+    const model = await request.get(row.model)
+    expect(model.ok()).toBeTruthy()
+    const bytes = await model.body()
+    expect(bytes.subarray(0, 4).toString()).toBe('glTF')
+    expect(bytes.readUInt32LE(8)).toBe(bytes.length)
+    const header = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
+    expect(header.meshes.length).toBeGreaterThan(0)
+  }
+  expect(Object.keys(categories)).toHaveLength(12)
+  expect(Object.values(categories).every(count => count === 2)).toBeTruthy()
+})
+
+test('selected original products load their own real GLB and retain the matching photo', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises')
+  const manifest = JSON.parse(await readFile(new URL('../src/components/spatialCatalog.json', import.meta.url), 'utf8'))
+  const selected = manifest.slice(0, 2)
+  const ids = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']
+  const models = []
+  page.on('request', request => { if (request.url().endsWith('.glb')) models.push(new URL(request.url()).pathname) })
+  await page.route('**/api/**', async route => {
+    const i = ids.indexOf(new URL(route.request().url()).pathname.split('/').at(-1))
+    const row = selected[i]
+    await route.fulfill({ json: row ? {id:ids[i],slug:'spatial-'+row.key,name:row.name,brand:'ShopSense Studio',categoryName:'Electronics',categoryId:ids[0],productType:row.productType,price:row.price,rating:0,stock:30,sku:row.sku,reviewCount:0,description:row.description,shortDescription:row.description,imageUrl:row.image} : {products:[],content:[],items:[],itemCount:0,total:0,reviewCount:0,averageRating:0,reviews:[]}, headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'} })
+  })
+  for (let i = 0; i < selected.length; i++) {
+    const row = selected[i]
+    await page.goto('/products/id/' + ids[i])
+    await expect(page.getByRole('heading',{name:row.name})).toBeVisible()
+    const photo = page.getByRole('img',{name:row.name+' product image'})
+    await expect(photo).toHaveAttribute('src',row.image)
+    await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await page.getByRole('button',{name:'View in 3D'}).click()
+    await expect(page.locator('.three-canvas canvas')).toBeVisible({timeout:20000})
+    await expect.poll(() => models.includes(row.model)).toBeTruthy()
+    await expect(page.getByText('SKU-matched 3D asset.',{exact:false})).toBeVisible()
+    await page.getByRole('button',{name:'Pause rotation'}).click()
+    await page.getByRole('button',{name:'View product image'}).click()
+    await expect(photo).toHaveAttribute('src',row.image)
+  }
+  expect(models).toEqual(selected.map(row => row.model))
+})
