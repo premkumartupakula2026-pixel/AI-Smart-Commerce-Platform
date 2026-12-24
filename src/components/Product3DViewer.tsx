@@ -1,8 +1,8 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { useEffect, useRef, useState } from 'react'
+import { ContactShadows, OrbitControls, useGLTF } from '@react-three/drei'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { catalogImageError } from '../services/productService'
-import type { Group } from 'three'
+import { Box3, Group, Vector3 } from 'three'
 
 export type Product3DType = 'laptop' | 'smartphone' | 'sofa' | 'chair' | 'headphones'
 
@@ -49,7 +49,26 @@ function HeadphonesModel() {
   </group>
 }
 
-function Scene({ type, autoRotate, onContextLoss }: { type: Product3DType; autoRotate: boolean; onContextLoss: () => void }) {
+function VerifiedModel({ url }: { url: string }) {
+  const { scene } = useGLTF(url)
+  const object = useMemo(() => {
+    const clone = scene.clone(true)
+    clone.updateMatrixWorld(true)
+    const bounds = new Box3().setFromObject(clone)
+    const size = bounds.getSize(new Vector3())
+    const extent = Math.max(size.x, size.y, size.z)
+    if (!Number.isFinite(extent) || extent <= 0) throw new Error('Invalid model dimensions')
+    const center = bounds.getCenter(new Vector3())
+    const result = new Group()
+    clone.position.sub(center)
+    result.add(clone)
+    result.scale.setScalar(3 / extent)
+    return result
+  }, [scene])
+  return <primitive object={object} dispose={null} />
+}
+
+function Scene({ type, autoRotate, onContextLoss, modelUrl }: { type: Product3DType; autoRotate: boolean; onContextLoss: () => void; modelUrl?: string }) {
   const modelRef = useRef<Group>(null)
   const gl = useThree(state => state.gl)
   useEffect(() => {
@@ -61,11 +80,13 @@ function Scene({ type, autoRotate, onContextLoss }: { type: Product3DType; autoR
     <ambientLight intensity={1.4} />
     <directionalLight position={[4, 6, 5]} intensity={2.2} castShadow />
     <group ref={modelRef}>
+      {modelUrl ? <VerifiedModel url={modelUrl} /> : <>
       {type === 'laptop' && <LaptopModel />}
       {type === 'smartphone' && <SmartphoneModel />}
       {type === 'sofa' && <SofaModel />}
       {type === 'chair' && <ChairModel />}
       {type === 'headphones' && <HeadphonesModel />}
+      </>}
     </group>
     <ContactShadows position={[0, -1.25, 0]} opacity={0.35} scale={7} blur={2.5} />
     <OrbitControls makeDefault autoRotate={autoRotate} autoRotateSpeed={1.2} enablePan={false} minDistance={4} maxDistance={9} />
@@ -84,7 +105,7 @@ function canUseWebGL() {
   }
 }
 
-export default function Product3DViewer({ type, fallbackImage }: { type: Product3DType; fallbackImage: string }) {
+export default function Product3DViewer({ type, fallbackImage, modelUrl, modelAttribution }: { type: Product3DType; fallbackImage: string; modelUrl?: string; modelAttribution?: string }) {
   const [supported, setSupported] = useState(() => canUseWebGL())
   const [autoRotate, setAutoRotate] = useState(true)
   const [cameraReset, setCameraReset] = useState(0)
@@ -96,7 +117,7 @@ export default function Product3DViewer({ type, fallbackImage }: { type: Product
 
   return <div className="product-3d-viewer">
     <div className="three-canvas"><Canvas key={`${cameraReset}-${zoom}`} shadows camera={{ position: [4.5 / zoom, 3.2 / zoom, 5.5 / zoom], fov: 38 }} dpr={[1, 1.5]} fallback={<p>WebGL 2 rendering is unavailable.</p>}>
-      <Scene type={type} autoRotate={autoRotate} onContextLoss={() => setSupported(false)} />
+      <Scene type={type} modelUrl={modelUrl} autoRotate={autoRotate} onContextLoss={() => setSupported(false)} />
     </Canvas></div>
     <div className="three-controls">
       <button type="button" onClick={() => setAutoRotate((value) => !value)}>{autoRotate ? 'Pause rotation' : 'Start rotation'}</button>
@@ -104,6 +125,6 @@ export default function Product3DViewer({ type, fallbackImage }: { type: Product
       <button type="button" onClick={() => setZoom(value => Math.min(1.5, value + 0.1))} disabled={zoom >= 1.5}>Zoom in</button>
       <button type="button" onClick={() => setZoom(value => Math.max(0.8, value - 0.1))} disabled={zoom <= 0.8}>Zoom out</button>
     </div>
-    <p className="route-description">Interactive product-type model. Appearance and dimensions are illustrative, not the exact manufacturer model.</p>
+    <p className="route-description">{modelUrl ? 'SKU-matched 3D asset. Source: ' + (modelAttribution || 'catalog model') : 'Interactive product-type model. Appearance and dimensions are illustrative, not the exact manufacturer model.'}</p>
   </div>
 }

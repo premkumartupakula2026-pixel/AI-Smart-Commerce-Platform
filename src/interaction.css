@@ -3,3 +3,15 @@
 .product-3d-viewer,.three-fallback{position:relative;width:100%;height:100%;min-height:390px}.product-3d-viewer canvas{width:100%!important;height:100%!important}.three-controls{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center;gap:8px}.three-controls button{border:1px solid rgba(36,32,28,.12);border-radius:6px;background:rgba(255,253,248,.94);color:var(--ink);padding:9px 12px;font-size:11px;cursor:pointer}.three-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center}.three-fallback img{width:100%;height:calc(100% - 70px);object-fit:cover}.three-fallback p{margin:12px;text-align:center;font-size:12px;color:var(--muted)}
 
 .product-3d-viewer{height:auto;display:flex;flex-direction:column;gap:8px;min-height:0}.three-canvas{width:100%;height:clamp(260px,40vw,400px)}.three-controls{position:static;flex-wrap:wrap;padding:4px 10px}.product-3d-viewer .route-description{padding:0 10px 10px;margin:0;text-align:center}.three-fallback img{object-fit:contain;max-height:330px}
+
+/* SKU photo previews occupy the product image area without cropping the photograph. */
+.catalog-photo-preview{display:flex;flex-direction:column;height:100%;width:100%;min-height:0;background:linear-gradient(145deg,#f3efe7,#e3dfd6)}
+.catalog-photo-stage{position:relative;flex:1;min-height:180px;width:100%;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.catalog-photo-stage:active{cursor:grabbing}
+.catalog-photo-renderer{position:absolute;inset:0;overflow:hidden}
+.catalog-photo-frame{background:#fffdf8;border:1px solid #d8d0c2;border-radius:10px;box-shadow:0 12px 32px #30271b28;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.detail-image .catalog-photo-frame img,.catalog-photo-frame img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.catalog-photo-controls{flex-shrink:0;position:static}
+.catalog-photo-caption{font-size:12px;line-height:1.4;text-align:center;margin:0;padding:8px 16px 12px;color:var(--muted);flex-shrink:0}
+.spatial-preview-active .product-3d-viewer{height:100%;min-height:0}
+.spatial-preview-active .three-canvas{height:auto;flex:1;min-height:180px}

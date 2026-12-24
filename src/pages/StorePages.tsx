@@ -1,4 +1,4 @@
-import { catalogImageError, productHref } from '../services/productService'
+import { catalogImageError, productHref, productImageFallback } from '../services/productService'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -26,7 +26,8 @@ import '../interaction.css'
 import '../compare.css'
 
 import { useLiveStock } from '../components/useLiveStock'
-import SpatialPreview from '../components/SpatialPreview'
+import CatalogSpatialPreview from '../components/CatalogSpatialPreview'
+import { verifiedProductModel } from '../components/productModels'
 import { supported3DType } from '../components/spatialTypes'
 
 export function RoutePage({ title, description, action }: { title: string; description: string; action: string }) {
@@ -512,6 +513,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
 
   const discount = product.oldPrice ? Math.round((1 - Number(product.price.replace(/[^0-9]/g, '')) / Number(product.oldPrice.replace(/[^0-9]/g, ''))) * 100) : 0
   const wishlistSaved = isInWishlist(product.id!)
+  const hasSpatialPreview = product.image !== productImageFallback || Boolean(verifiedProductModel(product))
 
   return (
     <main className="route-page product-detail-page">
@@ -522,12 +524,9 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
       <Link className="text-link" to="/shop">← Back to products</Link>
 
       <div className="detail-layout">
-        <div className="detail-image">
-          {show3D && supported3DType(product.category, product.productType || '', product.name) ? (
-            <SpatialPreview
-              type={supported3DType(product.category, product.productType || '', product.name)!}
-              fallbackImage={product.image}
-            />
+        <div className={'detail-image' + (show3D && hasSpatialPreview ? ' spatial-preview-active' : '')}>
+          {show3D && hasSpatialPreview ? (
+            <CatalogSpatialPreview product={product} />
           ) : <img onError={catalogImageError} src={product.image} alt={`${product.name} product image`} />}
         </div>
 
@@ -550,13 +549,13 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
           </div>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            {supported3DType(product.category, product.productType || '', product.name) && (
+            {hasSpatialPreview && (
               <button className="secondary-button route-action" type="button" onClick={() => setShow3D((value) => !value)}>
                 {show3D ? 'View product image' : 'View in 3D'}
               </button>
             )}
             {supported3DType(product.category, product.productType || '', product.name) && (
-              <Link className="secondary-button route-action" to={`/engineering?preview=${supported3DType(product.category, product.productType || "", product.name)}`}>Try AR placement demo</Link>
+              <Link className="secondary-button route-action" to={`/engineering?preview=${supported3DType(product.category, product.productType || "", product.name)}`}>Try generic AR demo</Link>
             )}
             <button className="dark-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag()}>Add to bag <span>↗</span></button>
             <button className="secondary-button route-action" disabled={!product.inStock || buying} onClick={() => void addToBag(true)}>Add to bag &amp; checkout</button>
