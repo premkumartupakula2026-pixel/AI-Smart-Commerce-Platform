@@ -1,8 +1,9 @@
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { catalogImageError } from '../services/productService'
-import StudioModel, { getAssembly, studioFinishes, type MotionMode, type Finish } from './StudioModel'
+import StudioModel from './StudioModel'
+import { getAssembly, studioFinishes, type MotionMode, type Finish } from './studioAssembly'
 
 export type Product3DType = 'laptop' | 'smartphone' | 'sofa' | 'chair' | 'headphones'
 
@@ -54,15 +55,14 @@ function Scene({ type, autoRotate, onContextLoss, modelUrl, mode, paused, finish
   mode: MotionMode; paused: boolean; finish: Finish; zoom: number; onProgress: (amount: number, parts: number) => void
 }) {
   const gl = useThree(state => state.gl)
-  const camera = useThree(state => state.camera)
   useEffect(() => {
     const lost = (event: Event) => { event.preventDefault(); onContextLoss() }
     gl.domElement.addEventListener('webglcontextlost', lost)
     return () => gl.domElement.removeEventListener('webglcontextlost', lost)
   }, [gl, onContextLoss])
-  useEffect(() => {
-    if (!modelUrl) { camera.zoom = zoom; camera.updateProjectionMatrix() }
-  }, [camera, zoom, modelUrl])
+  useFrame(({ camera }) => {
+    if (!modelUrl && Math.abs(camera.zoom - zoom) > .001) { camera.zoom = zoom; camera.updateProjectionMatrix() }
+  })
   return <>
     <color attach="background" args={['#ede9e0']} />
     <hemisphereLight args={['#fff4e2', '#9bafbb', 1.35]} />

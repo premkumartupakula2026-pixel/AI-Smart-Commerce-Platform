@@ -1,38 +1,12 @@
 import { useGLTF } from '@react-three/drei'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Box3, Color, Group, MathUtils, Mesh, MeshStandardMaterial, PropertyBinding, Vector3 } from 'three'
-import configurations from './spatialParts.json'
-
-type Part = { label: string; nodes: string[]; offset: number[] }
-type Assembly = { finishMaterial: string; parts: Part[] }
-const catalog = configurations as Record<string, Assembly>
-
-export function getAssembly(url?: string) { return url ? catalog[url] : undefined }
-export type MotionMode = 'assemble' | 'explode' | 'showcase'
-export type Finish = 'original' | 'graphite' | 'ivory' | 'sage' | 'coral'
-export const studioFinishes: { key: Finish; label: string; color?: string }[] = [
-  { key: 'original', label: 'Original' },
-  { key: 'graphite', label: 'Graphite', color: '#30383e' },
-  { key: 'ivory', label: 'Ivory', color: '#e5dac2' },
-  { key: 'sage', label: 'Sage', color: '#74978a' },
-  { key: 'coral', label: 'Coral', color: '#dc695a' },
-]
-
-/** A reversible 6-second showcase: hold, separate, hold, reassemble, hold. */
-export function showcaseTarget(seconds: number) {
-  const time = seconds % 6
-  if (time < .65) return 0
-  if (time < 2.15) return MathUtils.smoothstep(time, .65, 2.15)
-  if (time < 3.35) return 1
-  if (time < 4.95) return 1 - MathUtils.smoothstep(time, 3.35, 4.95)
-  return 0
-}
+import { getAssembly, showcaseTarget, studioFinishes, type MotionMode, type Finish } from './studioAssembly'
 
 export default function StudioModel({ url, mode, paused, finish, zoom, onProgress }:
   { url: string; mode: MotionMode; paused: boolean; finish: Finish; zoom: number; onProgress: (amount: number, parts: number) => void }) {
   const { scene } = useGLTF(url)
-  const camera = useThree(state => state.camera)
   const assembly = getAssembly(url)
   const elapsed = useRef(0)
   const progress = useRef(0)
@@ -106,7 +80,7 @@ export default function StudioModel({ url, mode, paused, finish, zoom, onProgres
 
   useEffect(() => () => { for (const material of model.materials.values()) material.dispose() }, [model])
 
-  useFrame((_, rawDelta) => {
+  useFrame(({ camera }, rawDelta) => {
     const dt = Math.min(rawDelta, .1)
     if (previousMode.current !== mode) {
       elapsed.current = 0
