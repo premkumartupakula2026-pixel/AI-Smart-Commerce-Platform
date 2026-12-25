@@ -1,8 +1,9 @@
-import { Canvas, useThree } from '@react-three/fiber'
-import { ContactShadows, OrbitControls, useGLTF } from '@react-three/drei'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { catalogImageError } from '../services/productService'
-import { Box3, Group, Vector3 } from 'three'
+import StudioModel from './StudioModel'
+import { getAssembly, studioFinishes, type MotionMode, type Finish } from './studioAssembly'
 
 export type Product3DType = 'laptop' | 'smartphone' | 'sofa' | 'chair' | 'headphones'
 
@@ -49,38 +50,26 @@ function HeadphonesModel() {
   </group>
 }
 
-function VerifiedModel({ url }: { url: string }) {
-  const { scene } = useGLTF(url)
-  const object = useMemo(() => {
-    const clone = scene.clone(true)
-    clone.updateMatrixWorld(true)
-    const bounds = new Box3().setFromObject(clone)
-    const size = bounds.getSize(new Vector3())
-    const extent = Math.max(size.x, size.y, size.z)
-    if (!Number.isFinite(extent) || extent <= 0) throw new Error('Invalid model dimensions')
-    const center = bounds.getCenter(new Vector3())
-    const result = new Group()
-    clone.position.sub(center)
-    result.add(clone)
-    result.scale.setScalar(3 / extent)
-    return result
-  }, [scene])
-  return <primitive object={object} dispose={null} />
-}
-
-function Scene({ type, autoRotate, onContextLoss, modelUrl }: { type: Product3DType; autoRotate: boolean; onContextLoss: () => void; modelUrl?: string }) {
-  const modelRef = useRef<Group>(null)
+function Scene({ type, autoRotate, onContextLoss, modelUrl, mode, paused, finish, zoom, onProgress }: {
+  type: Product3DType; autoRotate: boolean; onContextLoss: () => void; modelUrl?: string
+  mode: MotionMode; paused: boolean; finish: Finish; zoom: number; onProgress: (amount: number, parts: number) => void
+}) {
   const gl = useThree(state => state.gl)
   useEffect(() => {
     const lost = (event: Event) => { event.preventDefault(); onContextLoss() }
     gl.domElement.addEventListener('webglcontextlost', lost)
     return () => gl.domElement.removeEventListener('webglcontextlost', lost)
   }, [gl, onContextLoss])
+  useFrame(({ camera }) => {
+    if (!modelUrl && Math.abs(camera.zoom - zoom) > .001) { camera.zoom = zoom; camera.updateProjectionMatrix() }
+  })
   return <>
-    <ambientLight intensity={1.4} />
-    <directionalLight position={[4, 6, 5]} intensity={2.2} castShadow />
-    <group ref={modelRef}>
-      {modelUrl ? <VerifiedModel url={modelUrl} /> : <>
+    <color attach="background" args={['#ede9e0']} />
+    <hemisphereLight args={['#fff4e2', '#9bafbb', 1.35]} />
+    <directionalLight position={[-4, 6, 5]} color="#fff1de" intensity={2.2} />
+    <directionalLight position={[5, 3, -3]} color="#dae9ff" intensity={1.2} />
+    <group>
+      {modelUrl ? <StudioModel url={modelUrl} mode={mode} paused={paused} finish={finish} zoom={zoom} onProgress={onProgress} /> : <>
       {type === 'laptop' && <LaptopModel />}
       {type === 'smartphone' && <SmartphoneModel />}
       {type === 'sofa' && <SofaModel />}
@@ -88,8 +77,8 @@ function Scene({ type, autoRotate, onContextLoss, modelUrl }: { type: Product3DT
       {type === 'headphones' && <HeadphonesModel />}
       </>}
     </group>
-    <ContactShadows position={[0, -1.25, 0]} opacity={0.35} scale={7} blur={2.5} />
-    <OrbitControls makeDefault autoRotate={autoRotate} autoRotateSpeed={1.2} enablePan={false} minDistance={4} maxDistance={9} />
+    <ContactShadows position={[0, -2.0, 0]} opacity={0.23} scale={9} blur={3} resolution={128} />
+    <OrbitControls makeDefault autoRotate={autoRotate && !paused} autoRotateSpeed={1.2} enablePan={false} minDistance={4} maxDistance={12} />
   </>
 }
 
@@ -107,24 +96,56 @@ function canUseWebGL() {
 
 export default function Product3DViewer({ type, fallbackImage, modelUrl, modelAttribution }: { type: Product3DType; fallbackImage: string; modelUrl?: string; modelAttribution?: string }) {
   const [supported, setSupported] = useState(() => canUseWebGL())
-  const [autoRotate, setAutoRotate] = useState(true)
+  const [autoRotate, setAutoRotate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [cameraReset, setCameraReset] = useState(0)
-
+  const [mode, setMode] = useState<MotionMode>('assemble')
+  const [paused, setPaused] = useState(false)
+  const [finish, setFinish] = useState<Finish>('original')
   const [zoom, setZoom] = useState(1)
+  const meter = useRef<HTMLProgressElement>(null)
+  const assembly = getAssembly(modelUrl)
+  const onContextLoss = useCallback(() => setSupported(false), [])
+  const onProgress = useCallback((amount: number, partCount: number) => {
+    if (!meter.current) return
+    const value = Math.round(amount * 100)
+    if (!meter.current.hasAttribute('value') || meter.current.value !== value) meter.current.value = value
+    if (meter.current.dataset.partCount !== String(partCount)) meter.current.dataset.partCount = String(partCount)
+  }, [])
+  const start = (next: MotionMode) => { setMode(next); setPaused(false) }
+  const reset = () => {
+    start('assemble'); setFinish('original'); setZoom(1)
+    if (meter.current) { meter.current.value = 0; delete meter.current.dataset.partCount }
+    setCameraReset(value => value + 1)
+  }
+
   if (!supported) {
     return <div className="three-fallback"><img src={fallbackImage} onError={catalogImageError} alt="Product catalog image" /><p>Interactive 3D is unavailable in this browser. Showing the catalog image instead.</p></div>
   }
 
-  return <div className="product-3d-viewer">
-    <div className="three-canvas"><Canvas key={`${cameraReset}-${zoom}`} shadows camera={{ position: [4.5 / zoom, 3.2 / zoom, 5.5 / zoom], fov: 38 }} dpr={[1, 1.5]} fallback={<p>WebGL 2 rendering is unavailable.</p>}>
-      <Scene type={type} modelUrl={modelUrl} autoRotate={autoRotate} onContextLoss={() => setSupported(false)} />
+  return <div className={'product-3d-viewer' + (assembly ? ' studio-3d-viewer' : '')}>
+    {assembly && <div className="studio-viewport-label"><span>Interactive studio</span><span>{assembly.parts.length} component groups</span></div>}
+    <div className="three-canvas"><Canvas key={cameraReset} camera={{ position: [5.15, 3.6, 6.6], fov: 38 }} dpr={[1, 1.5]} fallback={<p>WebGL 2 rendering is unavailable.</p>}>
+      <Scene type={type} modelUrl={modelUrl} autoRotate={autoRotate} onContextLoss={onContextLoss} mode={mode} paused={paused} finish={finish} zoom={zoom} onProgress={onProgress} />
     </Canvas></div>
+    {assembly && <div className="studio-motion-panel">
+      <div className="studio-actions">
+        <button type="button" aria-pressed={mode === 'explode'} onClick={() => start('explode')}>Explode</button>
+        <button type="button" aria-pressed={mode === 'assemble'} onClick={() => start('assemble')}>Assemble</button>
+        <button type="button" aria-pressed={mode === 'showcase' && !paused} onClick={() => mode === 'showcase' && !paused ? setPaused(true) : start('showcase')}>{mode === 'showcase' && !paused ? 'Pause animation' : mode === 'showcase' ? 'Resume animation' : 'Play animation'}</button>
+      </div>
+      <div className="studio-progress"><span>Assembled</span><progress ref={meter} aria-label="Component separation" max={100} /><span>Exploded</span></div>
+      <div className="studio-finishes"><span>Finish preview</span><div className="studio-swatches">{studioFinishes.map(choice =>
+        <button type="button" key={choice.key} aria-label={choice.label + ' finish'} aria-pressed={finish === choice.key} onClick={() => setFinish(choice.key)}
+          title={choice.label} style={{ '--swatch': choice.color || 'linear-gradient(135deg, #ebe3d2 50%, #647a73 50%)' } as CSSProperties}>{choice.key === 'original' ? '↺' : ''}</button>
+      )}</div><span className="studio-finish-name">{studioFinishes.find(choice => choice.key === finish)?.label}</span></div>
+      <details className="studio-part-list"><summary>Component groups ({assembly.parts.length})</summary><ul>{assembly.parts.map(part => <li key={part.label}>{part.label}</li>)}</ul></details>
+    </div>}
     <div className="three-controls">
-      <button type="button" onClick={() => setAutoRotate((value) => !value)}>{autoRotate ? 'Pause rotation' : 'Start rotation'}</button>
-      <button type="button" onClick={() => { setZoom(1); setCameraReset(value => value + 1) }}>Reset camera</button>
-      <button type="button" onClick={() => setZoom(value => Math.min(1.5, value + 0.1))} disabled={zoom >= 1.5}>Zoom in</button>
-      <button type="button" onClick={() => setZoom(value => Math.max(0.8, value - 0.1))} disabled={zoom <= 0.8}>Zoom out</button>
+      <button type="button" onClick={() => setAutoRotate(value => !value)}>{autoRotate ? 'Pause rotation' : 'Start rotation'}</button>
+      <button type="button" onClick={reset}>{assembly ? 'Reset studio' : 'Reset camera'}</button>
+      <button type="button" onClick={() => setZoom(value => Math.min(1.5, value + .1))} disabled={zoom >= 1.5}>Zoom in</button>
+      <button type="button" onClick={() => setZoom(value => Math.max(.8, value - .1))} disabled={zoom <= .8}>Zoom out</button>
     </div>
-    <p className="route-description">{modelUrl ? 'SKU-matched 3D asset. Source: ' + (modelAttribution || 'catalog model') : 'Interactive product-type model. Appearance and dimensions are illustrative, not the exact manufacturer model.'}</p>
+    <p className="route-description">{modelUrl ? 'SKU-matched 3D asset. ' + (assembly ? 'Concept components and optional finish previews are illustrative; the catalog color and purchase do not change.' : 'Source: ' + (modelAttribution || 'catalog model')) : 'Interactive product-type model. Appearance and dimensions are illustrative, not the exact manufacturer model.'}</p>
   </div>
 }

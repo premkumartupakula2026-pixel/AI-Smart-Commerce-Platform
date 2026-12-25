@@ -34,3 +34,7 @@ This implementation reports browser support honestly. It does not simulate place
 ## Exact catalog assets
 
 The 24 ShopSense Studio listings use original GLB files and matching JPEG renders from the same meshes. The catalog detail page uses the matching model in WebGL and WebXR (approximate demonstration scale); the Engineering Lab still includes procedural representative examples. Actual immersive AR requires a compatible mobile browser and device.
+
+## Interactive product studio
+
+All 24 verified catalog GLBs now offer reversible exploded-view and assembly animation, a looping real-time six-second showcase (play/pause/resume), named component groups, original and four optional finish previews, plus existing orbit/zoom/reset controls. The parts are original concept geometry (not manufacturer internals or actual disassembly instructions). Finish previews never change the SKU, image, order or product data. Only material clones are edited, so the shared GLTF cache is not mutated; the original color is restored by Reset studio. AR uses the original assembled GLB. The viewer is lazy loaded and the 3D bundle and models are not downloaded on catalog browsing. No video or extra library is required.

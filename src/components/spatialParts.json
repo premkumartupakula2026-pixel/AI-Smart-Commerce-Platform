@@ -1,0 +1,1337 @@
+{
+  "/models/headphones.glb": {
+    "finishMaterial": "black",
+    "parts": [
+      {
+        "label": "Headband and padding",
+        "nodes": [
+          "Tube",
+          "Tube.001"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      },
+      {
+        "label": "Left earcup",
+        "nodes": [
+          "Cylinder",
+          "Sphere",
+          "Sphere.002"
+        ],
+        "offset": [
+          -0.95,
+          -0.16,
+          0
+        ]
+      },
+      {
+        "label": "Left cushion",
+        "nodes": [
+          "Sphere.001"
+        ],
+        "offset": [
+          0.45,
+          -0.55,
+          0.55
+        ]
+      },
+      {
+        "label": "Right earcup",
+        "nodes": [
+          "Cylinder.001",
+          "Sphere.003",
+          "Sphere.005"
+        ],
+        "offset": [
+          0.95,
+          -0.16,
+          0
+        ]
+      },
+      {
+        "label": "Right cushion",
+        "nodes": [
+          "Sphere.004"
+        ],
+        "offset": [
+          -0.45,
+          -0.55,
+          0.55
+        ]
+      }
+    ]
+  },
+  "/models/speaker.glb": {
+    "finishMaterial": "sage",
+    "parts": [
+      {
+        "label": "Speaker body and grille",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.003",
+          "Cylinder.004",
+          "Cylinder.005",
+          "Cylinder.006",
+          "Cylinder.007",
+          "Cylinder.008",
+          "Cylinder.009",
+          "Cylinder.010",
+          "Cylinder.011",
+          "Cylinder.012",
+          "Cylinder.013",
+          "Cylinder.014",
+          "Cylinder.015",
+          "Cylinder.016",
+          "Cylinder.017",
+          "Cylinder.018",
+          "Cylinder.019",
+          "Cylinder.020",
+          "Cylinder.021",
+          "Cylinder.022",
+          "Cylinder.023",
+          "Cylinder.024",
+          "Cylinder.025",
+          "Cylinder.026"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Base",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          0,
+          -0.8,
+          0
+        ]
+      },
+      {
+        "label": "Top controls",
+        "nodes": [
+          "Cylinder.002",
+          "Cylinder.027",
+          "Cylinder.028",
+          "Cylinder.029"
+        ],
+        "offset": [
+          0,
+          0.88,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/mug.glb": {
+    "finishMaterial": "coral",
+    "parts": [
+      {
+        "label": "Ceramic body",
+        "nodes": [
+          "Vessel",
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Handle",
+        "nodes": [
+          "Torus"
+        ],
+        "offset": [
+          0.85,
+          0.05,
+          0
+        ]
+      },
+      {
+        "label": "Base ring",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          0,
+          -0.7,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/kettle.glb": {
+    "finishMaterial": "white",
+    "parts": [
+      {
+        "label": "Kettle body",
+        "nodes": [
+          "Sphere"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Heating base",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          -0.7,
+          0
+        ]
+      },
+      {
+        "label": "Lid and knob",
+        "nodes": [
+          "Cylinder.001",
+          "Cylinder.002"
+        ],
+        "offset": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      {
+        "label": "Spout",
+        "nodes": [
+          "Cylinder.003"
+        ],
+        "offset": [
+          -0.85,
+          0.25,
+          0
+        ]
+      },
+      {
+        "label": "Handle",
+        "nodes": [
+          "Tube"
+        ],
+        "offset": [
+          0.95,
+          0.15,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/coffee.glb": {
+    "finishMaterial": "brown",
+    "parts": [
+      {
+        "label": "Canister",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Lid",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      },
+      {
+        "label": "Label sleeve",
+        "nodes": [
+          "Cylinder.002",
+          "Cube",
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          0,
+          0.85
+        ]
+      }
+    ]
+  },
+  "/models/jam.glb": {
+    "finishMaterial": "berry",
+    "parts": [
+      {
+        "label": "Jar",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.001"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Lid",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      },
+      {
+        "label": "Label sleeve",
+        "nodes": [
+          "Cylinder.003",
+          "Cube",
+          "Sphere",
+          "Sphere.001",
+          "Sphere.002"
+        ],
+        "offset": [
+          0,
+          0,
+          0.95
+        ]
+      }
+    ]
+  },
+  "/models/sunglasses.glb": {
+    "finishMaterial": "amber",
+    "parts": [
+      {
+        "label": "Front frame",
+        "nodes": [
+          "Torus.001",
+          "Torus.002",
+          "Tube"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Left lens",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          -0.47,
+          0.12,
+          0.75
+        ]
+      },
+      {
+        "label": "Right lens",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          0.47,
+          0.12,
+          0.75
+        ]
+      },
+      {
+        "label": "Left temple",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.85,
+          0.15,
+          -0.36
+        ]
+      },
+      {
+        "label": "Right temple",
+        "nodes": [
+          "Cylinder.003"
+        ],
+        "offset": [
+          0.85,
+          0.15,
+          -0.36
+        ]
+      }
+    ]
+  },
+  "/models/watch.glb": {
+    "finishMaterial": "navy",
+    "parts": [
+      {
+        "label": "Strap",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          0,
+          -0.85,
+          0
+        ]
+      },
+      {
+        "label": "Case",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          -0.12,
+          0
+        ]
+      },
+      {
+        "label": "Dial and markers",
+        "nodes": [
+          "Cylinder.001",
+          "Cube.001",
+          "Cube.002",
+          "Cube.003",
+          "Cube.004",
+          "Cube.005",
+          "Cube.006",
+          "Cube.007",
+          "Cube.008",
+          "Cube.009",
+          "Cube.010",
+          "Cube.011",
+          "Cube.012"
+        ],
+        "offset": [
+          0,
+          0.48,
+          0
+        ]
+      },
+      {
+        "label": "Hands",
+        "nodes": [
+          "Cylinder.002",
+          "Cylinder.003"
+        ],
+        "offset": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "label": "Crown",
+        "nodes": [
+          "Cylinder.004"
+        ],
+        "offset": [
+          0.8,
+          0.15,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/perfume.glb": {
+    "finishMaterial": "rose",
+    "parts": [
+      {
+        "label": "Bottle and label",
+        "nodes": [
+          "Cube",
+          "Cube.003",
+          "Cube.004"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Neck fitting",
+        "nodes": [
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          0.43,
+          0
+        ]
+      },
+      {
+        "label": "Cap",
+        "nodes": [
+          "Cube.002"
+        ],
+        "offset": [
+          0,
+          1.0,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/soap.glb": {
+    "finishMaterial": "orange",
+    "parts": [
+      {
+        "label": "Bottle and label",
+        "nodes": [
+          "Cube",
+          "Cube.002"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Collar",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0.48,
+          0
+        ]
+      },
+      {
+        "label": "Pump",
+        "nodes": [
+          "Cylinder.001",
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          0.95,
+          0.15
+        ]
+      }
+    ]
+  },
+  "/models/dumbbell.glb": {
+    "finishMaterial": "black",
+    "parts": [
+      {
+        "label": "Handle and grip",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.003",
+          "Cylinder.004",
+          "Cylinder.005",
+          "Cylinder.006",
+          "Cylinder.007",
+          "Cylinder.008",
+          "Cylinder.009",
+          "Cylinder.010",
+          "Cylinder.011",
+          "Cylinder.012",
+          "Cylinder.013",
+          "Cylinder.014",
+          "Cylinder.015"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Left weight",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.95,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Right weight",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          0.95,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/mat.glb": {
+    "finishMaterial": "teal",
+    "parts": [
+      {
+        "label": "Rolled mat",
+        "nodes": [
+          "Cylinder",
+          "Torus.003",
+          "Torus.004"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Left strap",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.74,
+          0.28,
+          0
+        ]
+      },
+      {
+        "label": "Right strap",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          0.74,
+          0.28,
+          0
+        ]
+      },
+      {
+        "label": "Carry handle",
+        "nodes": [
+          "Tube"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/suitcase.glb": {
+    "finishMaterial": "blue",
+    "parts": [
+      {
+        "label": "Shell and ribs",
+        "nodes": [
+          "Cube",
+          "Cube.002",
+          "Cube.003",
+          "Cube.004",
+          "Cube.005",
+          "Cube.006"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Center seam",
+        "nodes": [
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          0,
+          -0.82
+        ]
+      },
+      {
+        "label": "Left wheels",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.42,
+          -0.72,
+          0
+        ]
+      },
+      {
+        "label": "Right wheels",
+        "nodes": [
+          "Cylinder.003",
+          "Cylinder.004"
+        ],
+        "offset": [
+          0.42,
+          -0.72,
+          0
+        ]
+      },
+      {
+        "label": "Telescopic handle",
+        "nodes": [
+          "Cylinder.002",
+          "Cylinder.005",
+          "Cube.007"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/backpack.glb": {
+    "finishMaterial": "olive",
+    "parts": [
+      {
+        "label": "Main shell",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Front pocket and zip",
+        "nodes": [
+          "Cube.001",
+          "Cube.002"
+        ],
+        "offset": [
+          0,
+          0,
+          0.86
+        ]
+      },
+      {
+        "label": "Shoulder straps",
+        "nodes": [
+          "Tube",
+          "Tube.001"
+        ],
+        "offset": [
+          0,
+          0,
+          -0.85
+        ]
+      },
+      {
+        "label": "Carry loop",
+        "nodes": [
+          "Tube.002"
+        ],
+        "offset": [
+          0,
+          0.84,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/chair.glb": {
+    "finishMaterial": "sage",
+    "parts": [
+      {
+        "label": "Seat frame",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Seat cushion",
+        "nodes": [
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          0.72,
+          0
+        ]
+      },
+      {
+        "label": "Left legs",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.48,
+          -0.63,
+          0
+        ]
+      },
+      {
+        "label": "Right legs",
+        "nodes": [
+          "Cylinder.003",
+          "Cylinder.004"
+        ],
+        "offset": [
+          0.48,
+          -0.63,
+          0
+        ]
+      },
+      {
+        "label": "Backrest posts and rail",
+        "nodes": [
+          "Cylinder.002",
+          "Cylinder.005",
+          "Cube.002"
+        ],
+        "offset": [
+          0,
+          0.28,
+          -0.8
+        ]
+      }
+    ]
+  },
+  "/models/table.glb": {
+    "finishMaterial": "walnut",
+    "parts": [
+      {
+        "label": "Tabletop",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      {
+        "label": "Leg 1",
+        "nodes": [
+          "Cylinder.001"
+        ],
+        "offset": [
+          0.77,
+          -0.44,
+          0
+        ]
+      },
+      {
+        "label": "Leg 2",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          -0.42,
+          -0.44,
+          -0.7
+        ]
+      },
+      {
+        "label": "Leg 3",
+        "nodes": [
+          "Cylinder.003"
+        ],
+        "offset": [
+          -0.42,
+          -0.44,
+          0.7
+        ]
+      }
+    ]
+  },
+  "/models/controller.glb": {
+    "finishMaterial": "coral",
+    "parts": [
+      {
+        "label": "Shell and grips",
+        "nodes": [
+          "Cube",
+          "Sphere",
+          "Sphere.001"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Left stick",
+        "nodes": [
+          "Cylinder",
+          "Cylinder.001"
+        ],
+        "offset": [
+          -0.46,
+          0.85,
+          0.15
+        ]
+      },
+      {
+        "label": "Right stick",
+        "nodes": [
+          "Cylinder.002",
+          "Cylinder.003"
+        ],
+        "offset": [
+          0.46,
+          0.85,
+          0.15
+        ]
+      },
+      {
+        "label": "D-pad",
+        "nodes": [
+          "Cube.001",
+          "Cube.002"
+        ],
+        "offset": [
+          -0.54,
+          0.78,
+          -0.24
+        ]
+      },
+      {
+        "label": "Action buttons",
+        "nodes": [
+          "Cylinder.004",
+          "Cylinder.005",
+          "Cylinder.006",
+          "Cylinder.007"
+        ],
+        "offset": [
+          0.55,
+          0.8,
+          -0.28
+        ]
+      }
+    ]
+  },
+  "/models/mouse.glb": {
+    "finishMaterial": "dark",
+    "parts": [
+      {
+        "label": "Upper shell",
+        "nodes": [
+          "Sphere"
+        ],
+        "offset": [
+          0,
+          0.56,
+          0
+        ]
+      },
+      {
+        "label": "Base",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          0,
+          -0.72,
+          0
+        ]
+      },
+      {
+        "label": "Scroll wheel and insert",
+        "nodes": [
+          "Cube.001",
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0.95,
+          -0.12
+        ]
+      },
+      {
+        "label": "Left trim",
+        "nodes": [
+          "Cube.002"
+        ],
+        "offset": [
+          -0.7,
+          0.1,
+          0
+        ]
+      },
+      {
+        "label": "Right trim",
+        "nodes": [
+          "Cube.003"
+        ],
+        "offset": [
+          0.7,
+          0.1,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/notebook.glb": {
+    "finishMaterial": "navy",
+    "parts": [
+      {
+        "label": "Page block",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Back cover",
+        "nodes": [
+          "Cube.001"
+        ],
+        "offset": [
+          0,
+          -0.7,
+          0
+        ]
+      },
+      {
+        "label": "Front cover and label",
+        "nodes": [
+          "Cube.002",
+          "Cube.003"
+        ],
+        "offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      {
+        "label": "Spiral binding",
+        "nodes": [
+          "Torus.005",
+          "Torus.006",
+          "Torus.007",
+          "Torus.008",
+          "Torus.009",
+          "Torus.010",
+          "Torus.011",
+          "Torus.012",
+          "Torus.013",
+          "Torus.014"
+        ],
+        "offset": [
+          -0.85,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/pencils.glb": {
+    "finishMaterial": "coral",
+    "parts": [
+      {
+        "label": "Coral pencil",
+        "nodes": [
+          "Cylinder",
+          "Cone",
+          "Cone.001"
+        ],
+        "offset": [
+          -0.675,
+          0.06,
+          -0.2
+        ]
+      },
+      {
+        "label": "Orange pencil",
+        "nodes": [
+          "Cylinder.001",
+          "Cone.002",
+          "Cone.003"
+        ],
+        "offset": [
+          -0.405,
+          0.28,
+          -0.12
+        ]
+      },
+      {
+        "label": "Gold pencil",
+        "nodes": [
+          "Cylinder.002",
+          "Cone.004",
+          "Cone.005"
+        ],
+        "offset": [
+          -0.135,
+          0.06,
+          -0.04
+        ]
+      },
+      {
+        "label": "Sage pencil",
+        "nodes": [
+          "Cylinder.003",
+          "Cone.006",
+          "Cone.007"
+        ],
+        "offset": [
+          0.135,
+          0.28,
+          0.04
+        ]
+      },
+      {
+        "label": "Teal pencil",
+        "nodes": [
+          "Cylinder.004",
+          "Cone.008",
+          "Cone.009"
+        ],
+        "offset": [
+          0.405,
+          0.06,
+          0.12
+        ]
+      },
+      {
+        "label": "Navy pencil",
+        "nodes": [
+          "Cylinder.005",
+          "Cone.010",
+          "Cone.011"
+        ],
+        "offset": [
+          0.675,
+          0.28,
+          0.2
+        ]
+      }
+    ]
+  },
+  "/models/tire.glb": {
+    "finishMaterial": "black",
+    "parts": [
+      {
+        "label": "Tyre and tread",
+        "nodes": [
+          "Torus.015",
+          "Cube",
+          "Cube.001",
+          "Cube.002",
+          "Cube.003",
+          "Cube.004",
+          "Cube.005",
+          "Cube.006",
+          "Cube.007",
+          "Cube.008",
+          "Cube.009",
+          "Cube.010",
+          "Cube.011"
+        ],
+        "offset": [
+          0,
+          0,
+          -0.7
+        ]
+      },
+      {
+        "label": "Wheel rim",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0,
+          0.3
+        ]
+      },
+      {
+        "label": "Hub and spokes",
+        "nodes": [
+          "Cylinder.001",
+          "Cylinder.002",
+          "Cylinder.003",
+          "Cylinder.004",
+          "Cylinder.005",
+          "Cylinder.006"
+        ],
+        "offset": [
+          0,
+          0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "/models/charger.glb": {
+    "finishMaterial": "black",
+    "parts": [
+      {
+        "label": "Charger body",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Top and USB ports",
+        "nodes": [
+          "Cylinder.001",
+          "Cube.002",
+          "Cube.003",
+          "Cube.004",
+          "Cube.005"
+        ],
+        "offset": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      {
+        "label": "Tip contact",
+        "nodes": [
+          "Cylinder.002"
+        ],
+        "offset": [
+          0,
+          -0.68,
+          0
+        ]
+      },
+      {
+        "label": "Side contact L",
+        "nodes": [
+          "Cube"
+        ],
+        "offset": [
+          -0.72,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Side contact R",
+        "nodes": [
+          "Cube.001"
+        ],
+        "offset": [
+          0.72,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/bowl.glb": {
+    "finishMaterial": "mint",
+    "parts": [
+      {
+        "label": "Bowl shell",
+        "nodes": [
+          "Vessel",
+          "Cylinder.001"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Non-slip base",
+        "nodes": [
+          "Cylinder"
+        ],
+        "offset": [
+          0,
+          -0.7,
+          0
+        ]
+      },
+      {
+        "label": "Rim",
+        "nodes": [
+          "Torus.016"
+        ],
+        "offset": [
+          0,
+          0.85,
+          0
+        ]
+      }
+    ]
+  },
+  "/models/toy.glb": {
+    "finishMaterial": "coral",
+    "parts": [
+      {
+        "label": "Center shaft and bands",
+        "nodes": [
+          "Cylinder",
+          "Torus.017",
+          "Torus.018",
+          "Torus.019"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Left rounded end",
+        "nodes": [
+          "Sphere",
+          "Sphere.001"
+        ],
+        "offset": [
+          -0.85,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "Right rounded end",
+        "nodes": [
+          "Sphere.002",
+          "Sphere.003"
+        ],
+        "offset": [
+          0.85,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}
