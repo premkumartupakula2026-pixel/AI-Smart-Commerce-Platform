@@ -101,19 +101,44 @@ export async function getProductDetails(identifier: { id?: string; slug?: string
 }
 
 export const productImageFallback = '/product-image-fallback.svg'
-const headphonePhoto = 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&h=700&fit=crop'
+const photoByPath = new Map<string, string>([
+  ['/catalog/headphones.jpg', 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&h=700&fit=crop'],
+  ['/catalog/speaker.jpg', 'https://images.pexels.com/photos/12562635/pexels-photo-12562635.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/mug.jpg', 'https://images.pexels.com/photos/9687531/pexels-photo-9687531.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/kettle.jpg', 'https://images.pexels.com/photos/3847410/pexels-photo-3847410.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/coffee.jpg', 'https://images.pexels.com/photos/14838261/pexels-photo-14838261.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/jam.jpg', 'https://m.media-amazon.com/images/I/51PmGoFeF5L._US600_.jpg'],
+  ['/catalog/sunglasses.jpg', 'https://m.media-amazon.com/images/I/619r1Cw+VrL._US600_.jpg'],
+  ['/catalog/watch.jpg', 'https://m.media-amazon.com/images/I/71gG-93G30L._US600_.jpg'],
+  ['/catalog/perfume.jpg', 'https://images.pexels.com/photos/35824747/pexels-photo-35824747.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/soap.jpg', 'https://m.media-amazon.com/images/I/71bYa2ECZTL._US600_.jpg'],
+  ['/catalog/dumbbell.jpg', 'https://m.media-amazon.com/images/I/81WsLZGchoL._US600_.jpg'],
+  ['/catalog/mat.jpg', 'https://m.media-amazon.com/images/I/81JPY0HjDVL._US600_.jpg'],
+  ['/catalog/suitcase.jpg', 'https://m.media-amazon.com/images/I/916DZ-e2anL._US600_.jpg'],
+  ['/catalog/backpack.jpg', 'https://m.media-amazon.com/images/I/91jYyLJa2ZL._US600_.jpg'],
+  ['/catalog/chair.jpg', 'https://images.pexels.com/photos/12278555/pexels-photo-12278555.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/table.jpg', 'https://m.media-amazon.com/images/I/91zoTPbjmPL._US600_.jpg'],
+  ['/catalog/controller.jpg', 'https://images.pexels.com/photos/5688837/pexels-photo-5688837.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/mouse.jpg', 'https://m.media-amazon.com/images/I/71By-mJN8rL._US600_.jpg'],
+  ['/catalog/notebook.jpg', 'https://m.media-amazon.com/images/I/71cvB3Vh64L._US600_.jpg'],
+  ['/catalog/pencils.jpg', 'https://m.media-amazon.com/images/I/A1Cy--cYcNL._US600_.jpg'],
+  ['/catalog/tire.jpg', 'https://images.pexels.com/photos/16805260/pexels-photo-16805260.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/charger.jpg', 'https://m.media-amazon.com/images/I/61fogsshKdL._US600_.jpg'],
+  ['/catalog/bowl.jpg', 'https://images.pexels.com/photos/8434633/pexels-photo-8434633.jpeg?auto=compress&cs=tinysrgb&w=700'],
+  ['/catalog/toy.jpg', 'https://m.media-amazon.com/images/I/61T0yNA0zzL._US600_.jpg'],
+])
+const originalByPhoto = new Map(Array.from(photoByPath, ([path, url]) => [url, path] as const))
 
 // Keep the original product image path for SKU and model validation.
 export function displayPhoto(path: string) {
-  return path === '/catalog/headphones.jpg' ? headphonePhoto : path
+  return photoByPath.get(path) ?? path
 }
 
 export function catalogImageError(event: { currentTarget: HTMLImageElement }) {
-  if (event.currentTarget.src === headphonePhoto) {
-    event.currentTarget.src = '/catalog/headphones.jpg'
-    return
+  const image = event.currentTarget
+  if (!image.src.endsWith(productImageFallback)) {
+    image.src = originalByPhoto.get(image.src) ?? productImageFallback
   }
-  if (!event.currentTarget.src.endsWith(productImageFallback)) event.currentTarget.src = productImageFallback
 }
 export const mapProduct = (product: ApiProduct, index = 0): Product => ({
   id: product.id,
