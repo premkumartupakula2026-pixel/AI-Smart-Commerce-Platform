@@ -101,7 +101,18 @@ export async function getProductDetails(identifier: { id?: string; slug?: string
 }
 
 export const productImageFallback = '/product-image-fallback.svg'
+const headphonePhoto = 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=700&h=700&fit=crop'
+
+// Keep the original product image path for SKU and model validation.
+export function displayPhoto(path: string) {
+  return path === '/catalog/headphones.jpg' ? headphonePhoto : path
+}
+
 export function catalogImageError(event: { currentTarget: HTMLImageElement }) {
+  if (event.currentTarget.src === headphonePhoto) {
+    event.currentTarget.src = '/catalog/headphones.jpg'
+    return
+  }
   if (!event.currentTarget.src.endsWith(productImageFallback)) event.currentTarget.src = productImageFallback
 }
 export const mapProduct = (product: ApiProduct, index = 0): Product => ({
