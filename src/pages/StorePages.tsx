@@ -527,7 +527,7 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
       <Link className="text-link" to="/shop">← Back to products</Link>
 
       <div className="detail-layout">
-        {product.image === '/catalog/headphones.jpg' && <p>Reference photo · The 3D model is illustrative and may differ in shape and finish.</p>}
+        {displayPhoto(product.image) !== product.image && <p>Reference photo · The demo model may differ in color, shape or accessories. <a href="/real-products.html">Photo credits</a></p>}
         <div className={'detail-image' + (show3D && hasSpatialPreview ? ' spatial-preview-active' : '')}>
           {show3D && hasSpatialPreview ? (
             <CatalogSpatialPreview product={product} />
