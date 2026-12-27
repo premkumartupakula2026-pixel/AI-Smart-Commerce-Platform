@@ -1,4 +1,4 @@
-import { catalogImageError, productHref, productImageFallback } from '../services/productService'
+import { displayPhoto, catalogImageError, productHref, productImageFallback } from '../services/productService'
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -268,7 +268,7 @@ export function ShopPage() {
                 <article className={`product-card ${product.tone}`} key={product.id || product.name}>
                   <div className="product-image">
                     <Link to={productHref(product)}>
-                      <img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" />
+                      <img onError={catalogImageError} src={displayPhoto(product.image)} alt={product.name} loading="lazy" />
                     </Link>
                     <button
                       type="button"
@@ -527,10 +527,11 @@ function ProductDetailsContent({ identifier }: { identifier: { id?: string; slug
       <Link className="text-link" to="/shop">← Back to products</Link>
 
       <div className="detail-layout">
+        {product.image === '/catalog/headphones.jpg' && <p>Reference photo · The 3D model is illustrative and may differ in shape and finish.</p>}
         <div className={'detail-image' + (show3D && hasSpatialPreview ? ' spatial-preview-active' : '')}>
           {show3D && hasSpatialPreview ? (
             <CatalogSpatialPreview product={product} />
-          ) : <img onError={catalogImageError} src={product.image} alt={`${product.name} product image`} />}
+          ) : <img onError={catalogImageError} src={displayPhoto(product.image)} alt={`${product.name} product image`} />}
         </div>
 
         <div className="detail-copy">
