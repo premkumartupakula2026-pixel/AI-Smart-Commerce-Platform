@@ -1,4 +1,4 @@
-import { catalogImageError, productHref } from '../services/productService'
+import { displayPhoto, catalogImageError, productHref } from '../services/productService'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getBrands, getProductTypes, getTypeBrands, getProducts, type Product, type ProductFilters, type ProductTypeSummary } from '../services/productService'
@@ -184,7 +184,7 @@ export function ShopCatalogPage() {
               const selected = Boolean(product.id && compare.includes(product.id))
               return <article className="product-card" key={product.id}>
                 <Link className="product-card-link" to={productHref(product)} aria-label={`View ${product.name}`}>
-                  <div className="product-image"><img onError={catalogImageError} src={product.image} alt={product.name} loading="lazy" />{product.stock === 0 && <span className="stock-label">Out of stock</span>}</div>
+                  <div className="product-image"><img onError={catalogImageError} src={displayPhoto(product.image)} alt={product.name} loading="lazy" />{product.stock === 0 && <span className="stock-label">Out of stock</span>}</div>
                   <div className="product-meta"><div><p className="product-category">{product.brand}</p><h3>{product.name}</h3>{product.tags?.includes("illustrative-image") && <small>Type example photo</small>}</div><span className="rating">★ {product.rating} · {product.reviewCount} reviews</span></div>
                   <div className="product-price"><strong>{product.price}</strong>{product.oldPrice && <del>{product.oldPrice}</del>}</div>
                 </Link>
