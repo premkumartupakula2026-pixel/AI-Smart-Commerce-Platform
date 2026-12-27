@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopSense | Home collection</title>
+<style>
+body{margin:5vw;background:#f6f4ef;color:#193831;font:16px/1.45 system-ui}
+h1{font:normal clamp(38px,6vw,82px) Georgia;margin:18px 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:18px;margin:26px 0}
+article,dialog{border:0;border-radius:18px;background:white;padding:22px;color:inherit}
+article{display:flex;flex-direction:column;align-items:start}img{width:100%;height:225px;object-fit:contain;margin:10px auto}
+button,select{font:inherit;border:0;border-radius:25px;padding:10px 20px;background:#193831;color:white;cursor:pointer;margin-top:auto}
+small{letter-spacing:2px}dialog{width:min(80vw,750px)}dialog::backdrop{background:#122720aa}
+model-viewer{width:100%;height:55vh}a{color:inherit}
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<b>ShopSense AI</b>　 /　 Collection preview
+<h1>At home in 3D</h1>
+<select aria-label="Product category"><option value="">All 24 products</option></select>
+<main></main>
+<dialog aria-label="Product in 3D"><form method="dialog"><button>Back to photos</button></form><p></p><section></section><output></output></dialog>
+Photos and models from <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Titles shortened
+<script>
+const products=[["BENCH","B07B4SC9RP","81IgozlC5tL","Stone & Beam Contemporary Metal Bedroom Bench with Cushion, 58\"W, Oatmeal"],
+["BENCH","B07QGWLB66","81SBP25zf1L","Ravenna Home Haraden Modern Upholstered Bench, 40\"W, Beige"],
+["CABINET","B07B8FHTJ4","A1SfsMe+eqL","Stone & Beam Farmhouse Wall Mounted Cabinet Storage Organzier - 23 x19 x 6 Inch, Natural Wood"],
+["CABINET","B082L1R2V6","91fkRnLAWKL","Stone & Beam Classic 2-Drawer Lateral File Cabinet, Pine with Metal Hardware, 30\"H, Weathered-Oak Finish"],
+["CHAIR","B01D7P5BFS","71TSi1HMU2L","AmazonBasics Low-Back, Upholstered Mesh, Adjustable, Swivel Computer Office Desk Chair, Black"],
+["CHAIR","B072JG3WK1","A1Y51zYw1GL","Stone & Beam Ashbury Modern Exposed Wood Accent Chair, 29\"W, Navy"],
+["DESK","B07QC6354F","617jtZcgpmL","AmazonBasics Retro Hairpin Compact Computer Desk - Black with Gold Legs"],
+["DESK","B08DJQQS4K","61OnkGVhMWL","AmazonBasics L-Shape Computer Desk with Shelves for Storage, 54.3”L x 54.3”W x 29.5”H, Black with Black Frame"],
+["LAMP","B075WZVRWX","715sAEzd2IL","Rivet Caden Adjustable Task Table Lamp with Bulb, 28.5\"H , Black and Brass"],
+["LAMP","B07DBHPK4G","41lOoi-knjL","Ravenna Home Metal Wrought Iron Cage Living Room Standing Floor Lamp With LED Light Bulb - 64 Inches, Dark Bronze"],
+["OTTOMAN","B071PDYXKX","917bBNy0GKL","Rivet Audrey Modern Ottoman, 39\"W, Denim"],
+["OTTOMAN","B07BWKH16K","8154mDi57VL","Rivet Sloane Mid-Century Modern Ottoman with Tapered Legs, 32\"W, Denim"],
+["PLANTER","B075HR7LHQ","A1W5OMF345L","Rivet Rustic Stoneware Crosshatch Indoor Flower Plant Pot, 6.25\"H, Silver, Medium Planter"],
+["PLANTER","B0842LM2DN","41fLFJcfykL","Stone & Beam Large Windowpane Footed Stoneware Planter, 9.25\"H, Cloud Dancer White"],
+["SHELF","B07B8VJQG1","71MAG17fcGL","Rivet Modern Wood Shelf, 3.5\"H, Walnut"],
+["SHELF","B07HSJYKXY","71-VlC2PDiL","Rivet Rustic Round Wood 2-Tier Shelf Floating Hanging Wall Unit- 30 Inch, Whitewashed Fir Veneer"],
+["SOFA","B075X4QMX3","814aS-KaUBL","Stone & Beam Westport Modern Nailhead Upholstered Sofa, 87\"W, Linen"],
+["SOFA","B07B4FZN9H","81i2V9XvJQL","Rivet Edgewest Low Back Modern Left L-Sectional, 116\"W, Hunter Green"],
+["STOOL","B075YPTFVD","61Nepo2fxuL","Rivet Malida Mid-Century Modern Open Back Swivel Kitchen Counter Height Stool, 37\"H, Charcoal"],
+["STOOL","B085693MWK","71Amr8KTrOL","Rivet Decatur Modern Faux Leather Kitchen Bar Stool, 41\"H, Tan Brown"],
+["TABLE","B07B7GB7BZ","81CijUMMC7L","Rivet Mid-Century Modern White Marble and Metal Side End Table, 17\"W, Black & Marble"],
+["TABLE","B084MXXPK9","81pUUjiVVQL","Stone & Beam Modern Farmhouse Solid Wood Nightstand with 2 Drawers, 25.5\"W, Natural Finish"],
+["VASE","B07B8PXTSY","91utVJWUqZL","Stone & Beam Modern Ombre Stoneware Home Decor Flower Vase - 10 Inch, Dark Brown Red White"],
+["VASE","B07QB8L3L5","81jgNJSlVEL","Stone & Beam Textured Modern Vase, 15.86\"H, Blue"]]
+const menu=document.querySelector('select'), modal=document.querySelector('dialog')
+const stage=modal.querySelector('section'), statusLine=modal.querySelector('output')
+modal.onclose=()=>stage.replaceChildren()
+for(const type of new Set(products.map(row=>row[0]))) menu.add(new Option(type,type))
+for(const [type,id,image,name] of products){
+ const card=document.createElement('article')
+ card.dataset.type=type
+ card.innerHTML='<small></small><img loading="lazy"><p></p><button>View in 3D ↗</button>'
+ card.querySelector('small').textContent=type+' · '+id
+ card.querySelector('p').textContent=name
+ const photo=card.querySelector('img')
+ photo.alt=name
+ photo.src='https://m.media-amazon.com/images/I/'+image+'._US768_.jpg'
+ card.querySelector('button').onclick=()=>{
+  modal.querySelector('p').textContent=name
+  if(!customElements.get('model-viewer')){
+   statusLine.textContent='3D viewer unavailable. Check your connection and try again.'
+   modal.showModal()
+   return
+  }
+  const viewer=document.createElement('model-viewer')
+  viewer.setAttribute('camera-controls','')
+  viewer.setAttribute('shadow-intensity','1')
+  viewer.alt=name
+  viewer.poster=photo.src
+  statusLine.textContent='Loading model…'
+  viewer.addEventListener('load',()=>{if(viewer.isConnected)statusLine.textContent='Drag to rotate · Pinch or scroll to zoom'})
+  viewer.addEventListener('error',()=>{if(viewer.isConnected)statusLine.textContent='Model unavailable. Return to photos and retry.'})
+  viewer.src='https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/'+id[9]+'/'+id+'.glb'
+  stage.replaceChildren(viewer)
+  modal.showModal()
+ }
+ document.querySelector('main').append(card)
+}
+menu.onchange=()=>document.querySelectorAll('article').forEach(card=>card.style.display=menu.value&&card.dataset.type!==menu.value?'none':'flex')
+</script></html>
